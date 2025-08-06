@@ -1,0 +1,25 @@
+[
+  {
+    "id": "sub_1",
+    "userId": "user_1",
+    "status": "active",
+    "planId": "pro",
+    "currentPeriodStart": "2024-12-01T00:00:00Z",
+    "currentPeriodEnd": "2025-01-01T00:00:00Z",
+    "cancelAtPeriodEnd": false,
+    "createdAt": "2024-01-01T00:00:00Z",
+    "updatedAt": "2024-12-01T00:00:00Z"
+  },
+  {
+    "id": "sub_2",
+    "userId": "user_2",
+    "status": "trialing",
+    "planId": "starter",
+    "currentPeriodStart": "2024-12-15T00:00:00Z",
+    "currentPeriodEnd": "2025-01-15T00:00:00Z",
+    "cancelAtPeriodEnd": false,
+    "trialEnd": "2024-12-29T00:00:00Z",
+    "createdAt": "2024-12-15T00:00:00Z",
+    "updatedAt": "2024-12-15T00:00:00Z"
+  }
+]

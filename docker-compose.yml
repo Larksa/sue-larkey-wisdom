@@ -1,0 +1,106 @@
+services:
+  # Next.js web application
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: ai-saas-web
+    volumes:
+      # Mount source code for hot reload
+      - .:/app
+      # Critical: Prevent node_modules conflicts (from knowledge base)
+      - /app/node_modules
+      # Mount Next.js cache
+      - /app/.next
+    ports:
+      - "3000:3000"      # Next.js dev server
+      - "9229:9229"      # Node.js debugging
+    environment:
+      # Development environment
+      NODE_ENV: development
+      # Critical for hot reload (from knowledge base)
+      WATCHPACK_POLLING: true
+      CHOKIDAR_USEPOLLING: true
+      # Next.js specific
+      NEXT_TELEMETRY_DISABLED: 1
+      # Future service URLs (use localhost in browser, service names for container-to-container)
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/ai_saas_dev
+    # Explicit command prevents container exit issues (from knowledge base)
+    command: npm run dev
+    depends_on:
+      - db
+    networks:
+      - ai-saas-network
+    restart: unless-stopped
+
+  # PostgreSQL database (preparation for Supabase)
+  db:
+    image: postgres:16-alpine
+    container_name: ai-saas-db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ai_saas_dev
+    ports:
+      - "5432:5432"
+    networks:
+      - ai-saas-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Future: API service (FastAPI for AI endpoints)
+  # api:
+  #   build:
+  #     context: ./api
+  #     dockerfile: Dockerfile.dev
+  #   container_name: ai-saas-api
+  #   volumes:
+  #     - ./api:/app
+  #   ports:
+  #     - "8000:8000"
+  #   environment:
+  #     DATABASE_URL: postgresql://postgres:postgres@db:5432/ai_saas_dev
+  #     OPENAI_API_KEY: ${OPENAI_API_KEY}
+  #   depends_on:
+  #     db:
+  #       condition: service_healthy
+  #   networks:
+  #     - ai-saas-network
+
+  # Future: Redis for caching and rate limiting
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: ai-saas-redis
+  #   ports:
+  #     - "6379:6379"
+  #   networks:
+  #     - ai-saas-network
+
+  # Development utilities
+  adminer:
+    image: adminer:latest
+    container_name: ai-saas-adminer
+    ports:
+      - "8080:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    depends_on:
+      - db
+    networks:
+      - ai-saas-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  node_modules:
+
+networks:
+  ai-saas-network:
+    driver: bridge

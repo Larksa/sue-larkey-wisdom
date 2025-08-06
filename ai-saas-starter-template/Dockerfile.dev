@@ -1,0 +1,43 @@
+# Development Dockerfile - optimized for hot reload and debugging
+# Based on knowledge base patterns for Next.js development
+
+FROM node:20-alpine
+
+# Install additional tools for development
+RUN apk add --no-cache git bash
+
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+
+# Install all dependencies (including devDependencies)
+RUN npm ci
+
+# Copy application code
+# In docker-compose, we'll mount the source as volume for hot reload
+COPY . .
+
+# Expose port for Next.js dev server
+EXPOSE 3000
+
+# Expose port for Node.js debugging
+EXPOSE 9229
+
+# Set environment for development
+ENV NODE_ENV=development
+ENV NEXT_TELEMETRY_DISABLED=1
+
+# Critical for hot reload on macOS/Windows (from knowledge base)
+ENV WATCHPACK_POLLING=true
+ENV CHOKIDAR_USEPOLLING=true
+
+# Enable Node.js debugging
+ENV NODE_OPTIONS='--inspect=0.0.0.0:9229'
+
+# Health check for development
+HEALTHCHECK --interval=10s --timeout=3s --start-period=30s --retries=3 \
+  CMD curl -f http://localhost:3000/ || exit 1
+
+# Default command (can be overridden in docker-compose)
+CMD ["npm", "run", "dev"]

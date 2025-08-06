@@ -1,0 +1,86 @@
+[
+  {
+    "id": "free",
+    "name": "Free",
+    "description": "Get started with basic features",
+    "price": 0,
+    "currency": "USD",
+    "interval": "month",
+    "features": [
+      "10 AI chat messages per month",
+      "Basic support",
+      "1 user",
+      "Community access"
+    ],
+    "limits": {
+      "chatMessages": 10,
+      "users": 1,
+      "storage": "1GB"
+    }
+  },
+  {
+    "id": "starter",
+    "name": "Starter",
+    "description": "Perfect for individuals and small projects",
+    "price": 19,
+    "currency": "USD",
+    "interval": "month",
+    "features": [
+      "100 AI chat messages per month",
+      "Email support",
+      "Up to 3 users",
+      "Advanced analytics",
+      "API access"
+    ],
+    "limits": {
+      "chatMessages": 100,
+      "users": 3,
+      "storage": "10GB"
+    }
+  },
+  {
+    "id": "pro",
+    "name": "Pro",
+    "description": "For growing teams and businesses",
+    "price": 49,
+    "currency": "USD",
+    "interval": "month",
+    "features": [
+      "Unlimited AI chat messages",
+      "Priority support",
+      "Unlimited users",
+      "Advanced analytics",
+      "API access",
+      "Custom integrations",
+      "Export data"
+    ],
+    "limits": {
+      "chatMessages": -1,
+      "users": -1,
+      "storage": "100GB"
+    },
+    "popular": true
+  },
+  {
+    "id": "enterprise",
+    "name": "Enterprise",
+    "description": "Custom solutions for large organizations",
+    "price": -1,
+    "currency": "USD",
+    "interval": "month",
+    "features": [
+      "Everything in Pro",
+      "Dedicated support",
+      "Custom contracts",
+      "SLA guarantees",
+      "On-premise deployment",
+      "Advanced security"
+    ],
+    "limits": {
+      "chatMessages": -1,
+      "users": -1,
+      "storage": "Unlimited"
+    },
+    "contactSales": true
+  }
+]
