@@ -1,0 +1,28 @@
+{
+  "id": "template-001",
+  "name": "Sensory Break Card",
+  "type": "visual-schedule",
+  "description": "Visual card for requesting sensory breaks",
+  "fields": [
+    {
+      "name": "studentName",
+      "type": "text",
+      "label": "Student Name",
+      "required": true
+    },
+    {
+      "name": "breakType",
+      "type": "select",
+      "label": "Break Type",
+      "required": true,
+      "options": [
+        "Movement",
+        "Quiet",
+        "Deep Pressure",
+        "Music"
+      ]
+    }
+  ],
+  "examples": [],
+  "instructions": "Print and laminate for daily use"
+}

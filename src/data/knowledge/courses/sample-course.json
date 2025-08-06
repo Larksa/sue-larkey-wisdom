@@ -1,0 +1,32 @@
+{
+  "id": "course-001",
+  "title": "Understanding Sensory Processing in Autism",
+  "description": "Learn about sensory processing differences and strategies",
+  "modules": [
+    {
+      "id": "module-001",
+      "title": "Introduction to Sensory Processing",
+      "content": "Sensory processing refers to how the nervous system receives and responds to sensory information.",
+      "keyPoints": [
+        "Eight sensory systems",
+        "Sensory seeking vs avoiding",
+        "Impact on daily life"
+      ],
+      "practicalExamples": [
+        "Using weighted blankets for deep pressure",
+        "Creating quiet corners in classrooms"
+      ],
+      "resources": []
+    }
+  ],
+  "targetAudience": [
+    "teacher",
+    "parent"
+  ],
+  "duration": "2 hours",
+  "objectives": [
+    "Understand sensory processing differences",
+    "Identify sensory triggers",
+    "Implement sensory strategies"
+  ]
+}

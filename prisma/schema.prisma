@@ -1,0 +1,147 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  name          String?
+  avatarUrl     String?
+  userType      UserType  @default(PARENT)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  subscription  Subscription?
+  chats         Chat[]
+  usage         Usage[]
+  
+  @@index([email])
+}
+
+model Subscription {
+  id                   String            @id @default(uuid())
+  userId               String            @unique
+  user                 User              @relation(fields: [userId], references: [id])
+  plan                 SubscriptionPlan  @default(FREE)
+  status               SubscriptionStatus @default(ACTIVE)
+  currentPeriodStart   DateTime          @default(now())
+  currentPeriodEnd     DateTime
+  cancelAtPeriodEnd    Boolean           @default(false)
+  trialEnd             DateTime?
+  stripeCustomerId     String?           @unique
+  stripeSubscriptionId String?           @unique
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+  
+  @@index([userId])
+  @@index([stripeCustomerId])
+}
+
+model Chat {
+  id          String    @id @default(uuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  title       String
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  messages    Message[]
+  context     Json?
+  
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model Message {
+  id          String      @id @default(uuid())
+  chatId      String
+  chat        Chat        @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  role        MessageRole
+  content     String      @db.Text
+  metadata    Json?
+  createdAt   DateTime    @default(now())
+  
+  @@index([chatId])
+  @@index([createdAt])
+}
+
+model Usage {
+  id                  String    @id @default(uuid())
+  userId              String
+  user                User      @relation(fields: [userId], references: [id])
+  date                DateTime  @default(now())
+  questionsToday      Int       @default(0)
+  questionsThisMonth  Int       @default(0)
+  tokensUsedToday     Int       @default(0)
+  tokensUsedThisMonth Int       @default(0)
+  agentActivations    Json?
+  lastQuestionAt      DateTime?
+  resetDaily          DateTime
+  resetMonthly        DateTime
+  
+  @@unique([userId, date])
+  @@index([userId])
+  @@index([date])
+}
+
+model AgentLog {
+  id              String    @id @default(uuid())
+  chatId          String
+  messageId       String
+  agentId         String
+  activationReason String
+  confidence      Float
+  processingTime  Int
+  insights        Json
+  createdAt       DateTime  @default(now())
+  
+  @@index([chatId])
+  @@index([messageId])
+  @@index([agentId])
+}
+
+model KnowledgeLog {
+  id            String    @id @default(uuid())
+  chatId        String
+  query         String    @db.Text
+  results       Json
+  relevance     Float
+  tokensUsed    Int
+  createdAt     DateTime  @default(now())
+  
+  @@index([chatId])
+  @@index([createdAt])
+}
+
+enum UserType {
+  TEACHER
+  PARENT
+  CARER
+  PROFESSIONAL
+}
+
+enum SubscriptionPlan {
+  FREE
+  STARTER
+  PRO
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  TRIALING
+  PAST_DUE
+  CANCELED
+  UNPAID
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
