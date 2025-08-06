@@ -119,6 +119,23 @@ model KnowledgeLog {
   @@index([createdAt])
 }
 
+model QuickQuestion {
+  id            String    @id @default(uuid())
+  userType      UserType
+  question      String    @db.Text
+  category      String?
+  priority      Int       @default(0)
+  isActive      Boolean   @default(true)
+  usageCount    Int       @default(0)
+  lastUsedAt    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@index([userType, isActive])
+  @@index([priority])
+  @@index([lastUsedAt])
+}
+
 enum UserType {
   TEACHER
   PARENT

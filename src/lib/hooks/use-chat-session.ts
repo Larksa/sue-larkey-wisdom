@@ -108,12 +108,13 @@ export function useChatSession(options: UseChatSessionOptions) {
   }, []);
 
   const sendMessage = useCallback(async (content: string) => {
-    if (!activeSessionId) {
-      const newId = createNewSession();
-      setActiveSessionId(newId);
+    let sessionId = activeSessionId;
+    
+    // Create new session if needed
+    if (!sessionId) {
+      sessionId = createNewSession();
     }
 
-    const sessionId = activeSessionId || uuidv4();
     const userMessage: ChatMessage = {
       id: uuidv4(),
       role: 'user',
@@ -122,11 +123,14 @@ export function useChatSession(options: UseChatSessionOptions) {
       metadata: { userType },
     };
 
+    // Add message immediately for instant UI feedback
     addMessage(sessionId, userMessage);
+    
+    // Reset states but keep user message visible
     setIsLoading(true);
     setError(null);
     setStreamingMessage('');
-    setProcessingStatus('');
+    setProcessingStatus('Initializing...');
     setActiveAgents([]);
 
     const activeSession = sessions.find(s => s.id === sessionId);
