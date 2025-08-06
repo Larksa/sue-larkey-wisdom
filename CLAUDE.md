@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-AI SaaS Starter - A modern SaaS application template with AI chat, Stripe payments, and Supabase integration.
+Sue Larkey Autism Expert Chat System - A specialized AI chat platform providing expert autism and neurodiversity support based on Sue Larkey's knowledge base through an intelligent multi-agent system.
 
 ## Commands
 
@@ -22,112 +22,131 @@ AI SaaS Starter - A modern SaaS application template with AI chat, Stripe paymen
 - `npm run docker:build` - Build production image
 - `npm run docker:run` - Run production container
 
-## Architecture
+### Testing (Future)
+- `npm run test` - Run unit tests (when implemented)
+- `npm run test:e2e` - Run end-to-end tests (when implemented)
 
-### Current Stack (JSON-First Development)
-- **Framework**: Next.js 15 with App Router
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS v4
-- **Data**: JSON files (temporary, will migrate to Supabase)
-- **Auth**: Custom auth context with localStorage (temporary)
-- **Container**: Docker with multi-stage builds
-- **Database**: PostgreSQL (Docker container, ready for Supabase)
+## High-Level Architecture
 
-### Planned Stack
-- **Database**: Supabase (PostgreSQL + real-time)
-- **Auth**: Supabase Auth
-- **Payments**: Stripe
-- **AI**: OpenAI/Anthropic via API routes
+### Multi-Agent System Design
+The system uses a modular agent architecture where specialized agents work in parallel to provide comprehensive autism support:
 
-### Project Structure
 ```
-src/
-├── app/           # Next.js app router pages
-├── components/    # React components
-├── lib/          # Utilities and core logic
-│   ├── db.ts     # Data access layer
-│   ├── types.ts  # TypeScript types
-│   └── auth-context.tsx  # Auth provider
-└── data/         # JSON mock data
-    ├── users.json
-    ├── subscriptions.json
-    ├── plans.json
-    └── chats.json
+User Question → Orchestrator → Agent Activation → Parallel Processing
+                                       ↓
+                    [Sensory] [Behavior] [IEP] [Communication] [Anxiety]
+                                       ↓
+                    Knowledge Base Search (Enhanced by Agents)
+                                       ↓
+                    Synthesis → Sue Larkey Voice → Response
 ```
 
-### Data Access Pattern
-All data operations go through `src/lib/db.ts` which provides async functions that simulate database operations. This abstraction allows easy migration to Supabase later.
+Key architectural decisions:
+- **Gemini-only approach**: Leverages 1M token context window instead of vector DB
+- **Parallel agent processing**: Multiple agents analyze simultaneously for speed
+- **Modular agents**: Can activate/deactivate based on subscription tier
+- **Context management**: Stores last 5-10 questions for continuity
 
+### Agent System Structure
+```
+src/lib/agents/
+├── registry.ts         # Dynamic agent management
+├── base.ts            # Abstract agent class
+├── orchestrator/      # Coordinates agent activation
+│   ├── index.ts       # Main orchestration logic
+│   └── analyzer.ts    # Question complexity analysis
+├── core/              # Essential behavioral agents
+├── learning/          # Learning difference agents
+├── emotional/         # Mental health agents
+└── specialized/       # Condition-specific agents
+```
+
+### Knowledge Base Architecture
+```
+src/data/knowledge/
+├── courses/           # 16 professional development courses
+├── books/            # Sue Larkey's published books
+├── templates/        # IEP templates, visual schedules
+└── metadata/         # Topic indexing and categorization
+```
+
+The knowledge base is loaded entirely into Gemini's context for each query, eliminating the need for vector databases in the MVP.
+
+### Subscription Tiers & Agent Access
 ```typescript
-// Example usage
-import { getUser, getUserSubscription } from '@/lib/db';
-
-const user = await getUser(userId);
-const subscription = await getUserSubscription(userId);
+free:    1 question/day,  3 core agents
+starter: 20 questions/mo, 6 agents ($5/month)
+pro:     Unlimited,       All agents ($30/month)
 ```
 
-### Development Phases
+### Data Flow for Question Processing
 
-1. **Phase 1: JSON Backend** (Current)
-   - Mock data in JSON files
-   - Simulated async operations
-   - Focus on UI/UX development
+1. **Question Analysis**: Orchestrator analyzes keywords, complexity, user type
+2. **Agent Activation**: 3-6 agents selected based on question context
+3. **Parallel Search**: Each agent enhances search with specialized terms
+4. **Knowledge Retrieval**: Full knowledge base searched with agent enhancements
+5. **Multi-Stage Processing**:
+   - Stage 1: Raw search results
+   - Stage 2: Agent-specific analysis
+   - Stage 3: Sue Larkey framework application
+   - Stage 4: Response formatting
+6. **Streaming Response**: Delivered via Vercel AI SDK
 
-2. **Phase 2: Stripe Integration**
-   - Add Stripe SDK
-   - Implement checkout flow
-   - Webhook handling
+### Critical Implementation Details
 
-3. **Phase 3: Supabase Migration**
-   - Replace JSON with Supabase
-   - Implement real auth
-   - Add real-time features
+#### Gemini API Integration
+- Uses Gemini 1.5 Flash for search/analysis ($0.075/1M tokens)
+- Uses Gemini 1.5 Pro for final responses ($1.25/1M tokens)
+- Estimated cost: ~$0.04 per question
+- Full knowledge base fits in single context window
 
-4. **Phase 4: AI Integration**
-   - Add OpenAI/Anthropic
-   - Streaming chat UI
-   - Usage tracking
+#### Agent Orchestration
+The orchestrator (`/lib/orchestrator/index.ts`) determines which agents to activate based on:
+- Question keywords and topics
+- User type (teacher/parent/carer)
+- Subscription level
+- System load (can limit agents for performance)
 
-### Key Design Decisions
+#### IEP Planning Agent
+Special agent that generates:
+- SMART goals based on challenges
+- Accommodation recommendations
+- Behavior support plans
+- Progress monitoring tools
 
-1. **JSON-First**: Enables rapid development without external dependencies
-2. **Type Safety**: Full TypeScript with strict types
-3. **Abstraction Layer**: Easy migration path from JSON to Supabase
-4. **Component Architecture**: Modular, reusable components
-
-### Common Tasks
-
-#### Adding New Data Types
-1. Add type definition in `src/lib/types.ts`
-2. Create JSON file in `src/data/`
-3. Add access functions in `src/lib/db.ts`
-
-#### Creating Pages
-1. Add route file in `src/app/`
-2. Use data access functions from `src/lib/db.ts`
-3. Handle loading and error states
-
-#### Styling
-- Use Tailwind CSS utility classes
-- Follow mobile-first responsive design
-- Keep consistent spacing and colors
-
-### Environment Variables (Future)
-When migrating to production services:
+### Environment Variables Required
 ```
-# Supabase
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_KEY=
+# Core Services
+GEMINI_API_KEY=              # Google AI Studio
+DATABASE_URL=                 # PostgreSQL connection
+NEXT_PUBLIC_APP_URL=          # Base URL
 
-# Stripe
-STRIPE_SECRET_KEY=
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=
-STRIPE_WEBHOOK_SECRET=
-
-# OpenAI
-OPENAI_API_KEY=
+# Future Services
+STRIPE_SECRET_KEY=            # When adding payments
+STRIPE_WEBHOOK_SECRET=        # Stripe webhooks
+UPSTASH_REDIS_URL=           # When adding caching
 ```
+
+### Development Workflow
+
+#### Adding New Agents
+1. Create agent class in appropriate category folder
+2. Extend base Agent class with required methods
+3. Register in agent registry
+4. Add activation logic to orchestrator
+5. Test with relevant questions
+
+#### Modifying Knowledge Base
+1. Add content to `/src/data/knowledge/`
+2. Update metadata indexes
+3. Reload knowledge loader
+4. Test agent responses
+
+### Performance Targets
+- Response time: < 3 seconds (95th percentile)
+- Agent activation: < 500ms
+- Parallel processing: All agents complete within 2s
+- Token usage: < 600k per question average
 
 ### Docker Development Gotchas
 
