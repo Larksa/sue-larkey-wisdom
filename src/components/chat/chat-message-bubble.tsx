@@ -33,7 +33,7 @@ export function ChatMessageBubble({ message, userType }: ChatMessageBubbleProps)
           {message.metadata && !isUser && (
             <div className="mt-2 pt-2 border-t border-gray-100">
               {message.metadata.activeAgents && message.metadata.activeAgents.length > 0 && (
-                <div className="flex flex-wrap gap-1 mb-1">
+                <div className="flex flex-wrap gap-1 mb-2">
                   {message.metadata.activeAgents.map((agent) => (
                     <span
                       key={agent}
@@ -45,6 +45,35 @@ export function ChatMessageBubble({ message, userType }: ChatMessageBubbleProps)
                 </div>
               )}
               
+              {message.metadata.sources && message.metadata.sources.length > 0 && (
+                <div className="text-xs text-gray-500 mb-2">
+                  <span className="font-semibold">Sources:</span>
+                  <div className="ml-2">
+                    {message.metadata.sources.map((source, idx) => (
+                      <div key={idx}>• {source}</div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              
+              {message.metadata.tipSheets && message.metadata.tipSheets.length > 0 && (
+                <div className="text-xs bg-blue-50 p-2 rounded mt-2">
+                  <span className="font-semibold text-blue-900">📄 Relevant Tip Sheets:</span>
+                  <div className="mt-1">
+                    {message.metadata.tipSheets.map((sheet: any, idx: number) => (
+                      <a
+                        key={idx}
+                        href={sheet.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block text-blue-700 hover:text-blue-900 underline"
+                      >
+                        {sheet.title}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>

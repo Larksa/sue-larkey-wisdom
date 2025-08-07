@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { z } from 'zod';
 import { getGeminiClientInstance } from '@/lib/gemini/client';
-import { getKnowledgeLoader } from '@/lib/knowledge/loader';
+import { getEnhancedKnowledgeLoader } from '@/lib/knowledge/enhanced-loader';
 import { UsageTracker } from '@/lib/subscription/usage-tracker';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
           });
           
           const gemini = getGeminiClientInstance();
-          const knowledgeLoader = await getKnowledgeLoader();
+          const knowledgeLoader = await getEnhancedKnowledgeLoader();
           
           const questionAnalysis = await gemini.analyzeQuestion(
             validatedData.question,
@@ -97,10 +97,19 @@ export async function POST(request: NextRequest) {
           });
           
           const knowledgeContext = await knowledgeLoader.getFullContext();
+          
+          // Search for relevant content with source attribution
+          const topicsFromQuestion = extractTopics(validatedData.question);
           const searchResults = await gemini.searchKnowledge(
             validatedData.question,
             knowledgeContext
           );
+          
+          // Get relevant tip sheets
+          const relevantTipSheets = knowledgeLoader.getRelevantTipSheets(topicsFromQuestion);
+          const tipSheetLinks = relevantTipSheets.map(sheet => 
+            `📄 ${sheet.title}: ${sheet.url}`
+          ).join('\n');
           
           sendChunk({ 
             type: 'status', 
@@ -138,6 +147,9 @@ export async function POST(request: NextRequest) {
           
           await usageTracker.recordQuestion(tokensUsed);
           
+          // Get source attributions for the response
+          const sourceAttributions = knowledgeLoader.getSourceAttribution(fullResponse);
+          
           sendChunk({ 
             type: 'metadata', 
             data: {
@@ -148,6 +160,8 @@ export async function POST(request: NextRequest) {
               confidence: 0.92,
               activeAgents: ['sensory-processing', 'behavior-analysis'],
               suggestedFollowUps: generateFollowUps(validatedData.question, validatedData.userType),
+              sources: sourceAttributions,
+              tipSheets: relevantTipSheets,
             } 
           });
           
@@ -215,6 +229,26 @@ export async function POST(request: NextRequest) {
       }
     );
   }
+}
+
+function extractTopics(question: string): string[] {
+  const topics: string[] = [];
+  const questionLower = question.toLowerCase();
+  
+  const topicKeywords = [
+    'sensory', 'behavior', 'communication', 'anxiety', 'social',
+    'IEP', 'visual', 'routine', 'transition', 'meltdown',
+    'classroom', 'executive function', 'toileting', 'sleep',
+    'homework', 'eating', 'school', 'home'
+  ];
+  
+  topicKeywords.forEach(keyword => {
+    if (questionLower.includes(keyword)) {
+      topics.push(keyword);
+    }
+  });
+  
+  return topics;
 }
 
 function generateFollowUps(question: string, userType: string): string[] {
