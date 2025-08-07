@@ -22,11 +22,12 @@ export async function POST(request: NextRequest) {
       subscription = await prisma.subscription.create({
         data: {
           userId,
-          plan: 'free',
+          plan: 'FREE',
           questionsToday: 0,
           questionsThisMonth: 0,
           resetDaily: new Date(Date.now() + 24 * 60 * 60 * 1000),
-          resetMonthly: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1)
+          resetMonthly: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1),
+          currentPeriodEnd: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1) // Add required field
         }
       });
     }

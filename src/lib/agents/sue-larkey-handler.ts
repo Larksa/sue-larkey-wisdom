@@ -1,7 +1,11 @@
 /**
  * Sue Larkey Response Handler
  * Applies Sue's problem-solving framework and chat style to all responses
+ * Now with conversation context awareness for natural multi-turn conversations
  */
+
+import { ConversationContext, ResponseVariation, ConversationTracker } from '../conversation/context-tracker';
+import { ResponseTemplateSystem } from '../conversation/response-templates';
 
 export interface FrameworkAnalysis {
   perspectiveAnalysis: string;
@@ -23,6 +27,13 @@ export interface FrameworkAnalysis {
 }
 
 export class SueLarkeyResponseHandler {
+  private conversationTracker: ConversationTracker;
+  private templateSystem: ResponseTemplateSystem;
+  
+  constructor() {
+    this.conversationTracker = new ConversationTracker();
+    this.templateSystem = new ResponseTemplateSystem();
+  }
   /**
    * Apply Sue's complete problem-solving framework to a question
    */
@@ -331,5 +342,181 @@ export class SueLarkeyResponseHandler {
     ];
     
     return closings[Math.floor(Math.random() * closings.length)];
+  }
+  
+  /**
+   * NEW: Format response with conversation context awareness
+   */
+  formatWithConversationContext(
+    analysis: FrameworkAnalysis,
+    question: string,
+    userType: string,
+    conversationMessages?: Array<{role: 'user' | 'assistant', content: string}>
+  ): {
+    opening: string;
+    body: string[];
+    closing: string;
+    contextSummary: string;
+  } {
+    // If no conversation history, use original formatting
+    if (!conversationMessages || conversationMessages.length === 0) {
+      const original = this.formatWithChatStyle(analysis, question, userType);
+      return { ...original, contextSummary: 'First message - using full structured approach' };
+    }
+    
+    // Analyze conversation context
+    const context = this.conversationTracker.analyzeConversation(conversationMessages);
+    const variation = this.conversationTracker.getResponseVariation(context, question);
+    const template = this.templateSystem.getTemplate(variation, context);
+    
+    // Generate context-appropriate opening
+    const opening = this.templateSystem.generateOpening(template, variation.shouldAvoidRepetition);
+    
+    // Determine if we should include story elements and where
+    let storyElement = '';
+    if (variation.storyPlacement !== 'none') {
+      const storyElements = this.templateSystem.getStoryElements(variation.storyPlacement, template);
+      if (storyElements.beforeStory && storyElements.afterStory) {
+        storyElement = `${storyElements.beforeStory} ${this.generateContextualStory(question, context)} ${storyElements.afterStory}`;
+      }
+    }
+    
+    // Build body with context awareness
+    const body = this.buildContextAwareBody(
+      analysis, 
+      question, 
+      userType, 
+      context, 
+      variation, 
+      storyElement
+    );
+    
+    // Generate appropriate closing
+    const closing = this.generateContextualClosing(variation, context);
+    
+    // Generate summary for Gemini prompt
+    const contextSummary = this.conversationTracker.generateContextSummary(context, variation);
+    
+    return { opening, body, closing, contextSummary };
+  }
+  
+  /**
+   * Build response body that's aware of conversation flow
+   */
+  private buildContextAwareBody(
+    analysis: FrameworkAnalysis,
+    question: string,
+    userType: string,
+    context: ConversationContext,
+    variation: ResponseVariation,
+    storyElement: string
+  ): string[] {
+    const body: string[] = [];
+    
+    // Add connection to previous conversation if not first message
+    if (!context.isFirstMessage) {
+      body.push(this.generateContinuityConnection(context, question));
+    }
+    
+    // Add story element at appropriate position
+    if (variation.storyPlacement === 'opening' && storyElement) {
+      body.push(storyElement);
+    }
+    
+    // Core analysis (always include perspective analysis)
+    body.push(analysis.perspectiveAnalysis);
+    
+    // Add behavior type explanation only if it's a new concept
+    if (!context.topicsDiscussed.includes('behavior') && !context.topicsDiscussed.includes('meltdown')) {
+      body.push(this.explainBehaviorType(analysis.behaviorType));
+    }
+    
+    // Add story element in middle if that's the placement
+    if (variation.storyPlacement === 'middle' && storyElement) {
+      body.push(storyElement);
+    }
+    
+    // Strategies - avoid repeating ones already shared
+    const newStrategies = analysis.strategies.filter(strategy => 
+      !context.strategiesShared.includes(`Strategy #${strategy.number}`)
+    );
+    
+    if (newStrategies.length > 0) {
+      body.push(this.formatStrategies(newStrategies));
+      body.push(this.explainWhyItWorks(analysis));
+    } else {
+      // If all strategies were already shared, provide alternatives or build on them
+      body.push("Building on the strategies we discussed, here are some additional approaches...");
+    }
+    
+    // Add story element at end if that's the placement
+    if (variation.storyPlacement === 'end' && storyElement) {
+      body.push(storyElement);
+    }
+    
+    // Only add alternatives if this is first or second response (avoid repetition)
+    if (context.messageCount <= 2) {
+      body.push(this.provideAlternatives());
+    }
+    
+    return body;
+  }
+  
+  /**
+   * Generate continuity connection based on conversation context
+   */
+  private generateContinuityConnection(context: ConversationContext, currentQuestion: string): string {
+    if (context.conversationTone === 'followup') {
+      return "Building on what we just discussed...";
+    } else if (context.conversationTone === 'continuing') {
+      const lastTopic = context.topicsDiscussed[context.topicsDiscussed.length - 1];
+      return `Now that we've covered ${lastTopic}, let's look at this next piece...`;
+    }
+    return "Let me add to that...";
+  }
+  
+  /**
+   * Generate contextual story that doesn't repeat previous patterns
+   */
+  private generateContextualStory(question: string, context: ConversationContext): string {
+    const storyTemplates = [
+      "I worked with a family recently who had a very similar situation...",
+      "This reminds me of one of my children who went through something like this...",
+      "In my workshop last month, a {userType} shared exactly this challenge...",
+      "I remember when one of my sensory-seeking children used to...",
+      "Just yesterday, I had a conversation with a {userType} about this very thing..."
+    ];
+    
+    // Filter out story patterns already used (from avoidance list)
+    const availableTemplates = storyTemplates.filter(template => {
+      const templateLower = template.toLowerCase();
+      return !context.strategiesShared.some(avoid => {
+        const avoidLower = avoid.toLowerCase();
+        return templateLower.includes(avoidLower) || 
+               (avoidLower.includes('email') && templateLower.includes('email'));
+      });
+    });
+    
+    const selectedTemplate = availableTemplates[Math.floor(Math.random() * availableTemplates.length)] || storyTemplates[0];
+    return selectedTemplate;
+  }
+  
+  /**
+   * Generate closing appropriate for conversation context
+   */
+  private generateContextualClosing(variation: ResponseVariation, context: ConversationContext): string {
+    if (context.isFirstMessage) {
+      return this.createEncouragingClose(); // Full encouraging close for first message
+    }
+    
+    const followUpClosings = [
+      "Does that help clarify things?",
+      "Let me know how that works alongside what we discussed.",
+      "Try this and see how it fits with the other strategies.",
+      "I'd love to hear how this goes for you.",
+      "Feel free to ask if you need me to explain any of that further."
+    ];
+    
+    return followUpClosings[Math.floor(Math.random() * followUpClosings.length)];
   }
 }

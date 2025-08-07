@@ -111,11 +111,19 @@ export class GeminiClient {
   async generateResponse(
     question: string,
     searchResults: string,
-    agentInsights: any[],
+    agentInsights: string | any[],
     userType: string,
-    retries = 3
+    retries = 3,
+    conversationContext?: string
   ): Promise<string> {
-    const prompt = `${SYSTEM_PROMPTS.sueLarkeyVoice}\n${SYSTEM_PROMPTS.responseGeneration}
+    const basePrompt = `${SYSTEM_PROMPTS.sueLarkeyVoice}\n${SYSTEM_PROMPTS.responseGeneration}`;
+    
+    let contextSection = '';
+    if (conversationContext) {
+      contextSection = `\n## CONVERSATION CONTEXT:\n${conversationContext}\n`;
+    }
+    
+    const prompt = `${basePrompt}${contextSection}
     
 Question: ${question}
 User Type: ${userType}
@@ -124,9 +132,9 @@ Relevant Knowledge:
 ${searchResults}
 
 Agent Insights:
-${JSON.stringify(agentInsights, null, 2)}
+${typeof agentInsights === 'string' ? agentInsights : JSON.stringify(agentInsights, null, 2)}
 
-Please provide a comprehensive response as Sue Larkey:`;
+Please provide a response as Sue Larkey following the conversation-aware guidelines above:`;
     
     for (let attempt = 0; attempt < retries; attempt++) {
       try {
@@ -146,11 +154,19 @@ Please provide a comprehensive response as Sue Larkey:`;
   async generateStreamingResponse(
     question: string,
     searchResults: string,
-    agentInsights: any[],
+    agentInsights: string | any[],
     userType: string,
-    onChunk: (chunk: string) => void
+    onChunk: (chunk: string) => void,
+    conversationContext?: string
   ): Promise<void> {
-    const prompt = `${SYSTEM_PROMPTS.sueLarkeyVoice}\n${SYSTEM_PROMPTS.responseGeneration}
+    const basePrompt = `${SYSTEM_PROMPTS.sueLarkeyVoice}\n${SYSTEM_PROMPTS.responseGeneration}`;
+    
+    let contextSection = '';
+    if (conversationContext) {
+      contextSection = `\n## CONVERSATION CONTEXT:\n${conversationContext}\n`;
+    }
+    
+    const prompt = `${basePrompt}${contextSection}
     
 Question: ${question}
 User Type: ${userType}
@@ -159,9 +175,9 @@ Relevant Knowledge:
 ${searchResults}
 
 Agent Insights:
-${JSON.stringify(agentInsights, null, 2)}
+${typeof agentInsights === 'string' ? agentInsights : JSON.stringify(agentInsights, null, 2)}
 
-Please provide a comprehensive response as Sue Larkey:`;
+Please provide a response as Sue Larkey following the conversation-aware guidelines above:`;
     
     try {
       const result = await this.proModel.generateContentStream(prompt);

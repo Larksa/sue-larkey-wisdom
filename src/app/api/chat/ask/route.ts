@@ -163,35 +163,32 @@ export async function POST(request: NextRequest) {
           });
           
           const contextMessages = validatedData.context?.previousMessages?.slice(-5) || [];
-          // const conversationContext = contextMessages
-          //   .map(msg => `${msg.role.toUpperCase()}: ${msg.content}`)
-          //   .join('\n');
           
           let fullResponse = '';
           let chunkCount = 0;
           const startTime = Date.now();
           
-          // Format the response with Sue's chat style (needed for fallback)
-          const responseStructure = sueLarkeyHandler.formatWithChatStyle(
+          // Use new conversation-aware formatting
+          const responseStructure = sueLarkeyHandler.formatWithConversationContext(
             frameworkAnalysis,
             validatedData.question,
-            validatedData.userType
+            validatedData.userType,
+            contextMessages
           );
+          
+          // Generate conversation context for Gemini prompt
+          const conversationContextSummary = responseStructure.contextSummary;
           
           try {
             
-            // Create simplified agent insights for Gemini - keep it minimal to avoid issues
-            const simplifiedInsights = [];
+            // Create ultra-simplified agent insights for Gemini - plain text only to prevent streaming failures
+            let simplifiedInsightsText = '';
             
-            // Only add insights if they're valid
+            // Only add insights if they're valid - use plain text format
             if (frameworkAnalysis && frameworkAnalysis.strategies.length > 0) {
-              simplifiedInsights.push({
-                framework: `Behavior type: ${frameworkAnalysis.behaviorType}`,
-                perspective: frameworkAnalysis.perspectiveAnalysis.substring(0, 200),
-                strategies: frameworkAnalysis.strategies.slice(0, 3).map(s => 
-                  `Strategy #${s.number}: ${s.description.substring(0, 100)}`
-                ).join('; ')
-              });
+              simplifiedInsightsText = `Analysis: ${frameworkAnalysis.behaviorType} behavior. ` +
+                `Child perspective: ${frameworkAnalysis.perspectiveAnalysis.substring(0, 150)}... ` +
+                `Key strategies: ${frameworkAnalysis.strategies.slice(0, 2).map(s => s.description.substring(0, 80)).join(', ')}.`;
             }
             
             try {
@@ -199,7 +196,7 @@ export async function POST(request: NextRequest) {
                 gemini.generateStreamingResponse(
                   validatedData.question,
                   searchResults,
-                  simplifiedInsights, // Simplified insights to avoid serialization issues
+                  simplifiedInsightsText, // Plain text insights to prevent streaming failures
                   validatedData.userType,
                   (chunk) => {
                     fullResponse += chunk;
@@ -208,7 +205,8 @@ export async function POST(request: NextRequest) {
                       type: 'content', 
                       data: { content: chunk, chunkIndex: chunkCount } 
                     });
-                  }
+                  },
+                  conversationContextSummary // Add conversation context
                 ),
                 new Promise((_, reject) => 
                   setTimeout(() => reject(new Error('Response generation timeout')), 30000) // Increased to 30 seconds
@@ -221,8 +219,10 @@ export async function POST(request: NextRequest) {
               const fallbackResponse = await gemini.generateResponse(
                 validatedData.question,
                 searchResults,
-                simplifiedInsights,
-                validatedData.userType
+                simplifiedInsightsText,
+                validatedData.userType,
+                3, // retries
+                conversationContextSummary // Add conversation context
               );
               
               // Send the fallback response in chunks to simulate streaming
