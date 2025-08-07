@@ -20,7 +20,7 @@ export default function ChatPage() {
             </p>
           </div>
           
-          <div className="flex-1 overflow-hidden">
+          <div className="flex-1 min-h-0">
             <ChatInterface userType={userType} />
           </div>
         </div>

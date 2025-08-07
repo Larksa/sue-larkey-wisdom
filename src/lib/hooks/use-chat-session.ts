@@ -215,6 +215,9 @@ export function useChatSession(options: UseChatSessionOptions) {
                         confidence: metadata.confidence || 0,
                         processingTime: metadata.processingTime || 0,
                         tokensUsed: metadata.tokensUsed || 0,
+                        sources: metadata.sources || [],
+                        tipSheets: metadata.tipSheets || [],
+                        recommendedResources: metadata.recommendedResources || undefined,
                       },
                     };
                     addMessage(sessionId, finalMessage);

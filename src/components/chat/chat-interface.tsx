@@ -38,14 +38,6 @@ export function ChatInterface({ userType, userId }: ChatInterfaceProps) {
   }, [activeSession]);
 
   const handleQuickQuestion = (question: string) => {
-    // Add user message immediately for optimistic UI update
-    const optimisticMessage: any = {
-      id: `temp-${Date.now()}`,
-      role: 'user',
-      content: question,
-      timestamp: new Date(),
-    };
-    
     // Hide quick questions and show the message immediately
     setShowQuickQuestions(false);
     
@@ -81,7 +73,7 @@ export function ChatInterface({ userType, userId }: ChatInterfaceProps) {
         userType={userType}
       />
 
-      <div className="flex-1 overflow-hidden relative">
+      <div className="flex-1 min-h-0 relative">
         {showQuickQuestions && messages.length === 0 ? (
           <QuickQuestions
             userType={userType}

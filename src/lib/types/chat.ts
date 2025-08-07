@@ -16,6 +16,34 @@ export interface MessageMetadata {
   tokensUsed?: number;
   userType?: 'teacher' | 'parent' | 'carer' | 'professional';
   subscriptionTier?: 'free' | 'starter' | 'pro';
+  sources?: string[];
+  tipSheets?: Array<{
+    id: string;
+    title: string;
+    url: string;
+    category?: string;
+  }>;
+  recommendedResources?: {
+    blogs: Array<{
+      title: string;
+      url: string;
+      relevance: string;
+      readTime?: string;
+    }>;
+    courses: Array<{
+      title: string;
+      description: string;
+      url: string;
+      duration?: string;
+      level?: 'beginner' | 'intermediate' | 'advanced';
+    }>;
+    products: Array<{
+      name: string;
+      purpose: string;
+      ageRange?: string;
+      url?: string;
+    }>;
+  };
 }
 
 export interface ChatSession {

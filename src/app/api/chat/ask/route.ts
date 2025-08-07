@@ -2,7 +2,10 @@ import { NextRequest } from 'next/server';
 import { z } from 'zod';
 import { getGeminiClientInstance } from '@/lib/gemini/client';
 import { getEnhancedKnowledgeLoader } from '@/lib/knowledge/enhanced-loader';
+import { getSearchEnhancer } from '@/lib/agents/search-enhancer';
+import { getResourceRecommender } from '@/lib/knowledge/resource-recommender';
 import { UsageTracker } from '@/lib/subscription/usage-tracker';
+import { SueLarkeyResponseHandler } from '@/lib/agents/sue-larkey-handler';
 import { v4 as uuidv4 } from 'uuid';
 
 const chatRequestSchema = z.object({
@@ -24,7 +27,7 @@ const chatRequestSchema = z.object({
 
 type StreamChunk = {
   type: 'status' | 'agent' | 'content' | 'metadata' | 'error' | 'complete';
-  data: any;
+  data: Record<string, unknown>;
 };
 
 export async function POST(request: NextRequest) {
@@ -59,12 +62,21 @@ export async function POST(request: NextRequest) {
     
     const stream = new ReadableStream({
       async start(controller) {
+        let isClosed = false;
+        
+        const sendChunk = (chunk: StreamChunk) => {
+          if (!isClosed) {
+            try {
+              controller.enqueue(
+                encoder.encode(`data: ${JSON.stringify(chunk)}\n\n`)
+              );
+            } catch (e) {
+              console.error('Failed to send chunk:', e);
+            }
+          }
+        };
+        
         try {
-          const sendChunk = (chunk: StreamChunk) => {
-            controller.enqueue(
-              encoder.encode(`data: ${JSON.stringify(chunk)}\n\n`)
-            );
-          };
           
           sendChunk({ 
             type: 'status', 
@@ -73,43 +85,77 @@ export async function POST(request: NextRequest) {
           
           const gemini = getGeminiClientInstance();
           const knowledgeLoader = await getEnhancedKnowledgeLoader();
+          const searchEnhancer = getSearchEnhancer();
+          const resourceRecommender = getResourceRecommender();
+          const sueLarkeyHandler = new SueLarkeyResponseHandler();
           
-          const questionAnalysis = await gemini.analyzeQuestion(
+          // Apply Sue Larkey's problem-solving framework
+          const frameworkAnalysis = sueLarkeyHandler.applyFramework(
             validatedData.question,
-            { 
-              userType: validatedData.userType,
-              context: validatedData.context,
-            }
+            validatedData.userType
           );
           
+          // Analyze question from multiple perspectives
+          const enhancedQuery = searchEnhancer.analyzeQuestion(
+            validatedData.question,
+            validatedData.userType
+          );
+          
+          // Show active agents based on actual perspectives
+          const activeAgentNames = enhancedQuery.perspectives.map(p => p.name);
           sendChunk({ 
             type: 'agent', 
             data: { 
               message: 'Activating specialized agents...',
-              agents: ['sensory-processing', 'behavior-analysis', 'communication-strategy'],
+              agents: activeAgentNames,
               stage: 'agent-activation',
             } 
           });
           
           sendChunk({ 
             type: 'status', 
-            data: { message: 'Searching knowledge base...', stage: 'search' } 
+            data: { message: 'Searching knowledge base from multiple perspectives...', stage: 'search' } 
           });
           
           const knowledgeContext = await knowledgeLoader.getFullContext();
           
-          // Search for relevant content with source attribution
-          const topicsFromQuestion = extractTopics(validatedData.question);
-          const searchResults = await gemini.searchKnowledge(
-            validatedData.question,
-            knowledgeContext
-          );
+          // Perform optimized search - reduce to 2 searches for speed
+          const searchPrompts = searchEnhancer.generateSearchPrompts(enhancedQuery);
+          let searchResults = '';
           
-          // Get relevant tip sheets
+          try {
+            // Do just 2 targeted searches instead of 5
+            const quickSearchResults = await Promise.race([
+              gemini.multiPassSearch(
+                searchPrompts.slice(0, 2), // Just 2 searches
+                knowledgeContext,
+                1 // Single retry
+              ),
+              new Promise<string[]>((_, reject) => 
+                setTimeout(() => reject(new Error('Search timeout')), 5000)
+              )
+            ]);
+            
+            searchResults = searchEnhancer.combineSearchResults(quickSearchResults);
+          } catch (error) {
+            console.log('Multi-pass search timed out, using single search');
+            // Fall back to single search if multi-pass fails or times out
+            searchResults = await gemini.searchKnowledge(
+              validatedData.question,
+              knowledgeContext
+            );
+          }
+          
+          // Get relevant tip sheets and resources
+          const topicsFromQuestion = extractTopics(validatedData.question);
           const relevantTipSheets = knowledgeLoader.getRelevantTipSheets(topicsFromQuestion);
-          const tipSheetLinks = relevantTipSheets.map(sheet => 
-            `📄 ${sheet.title}: ${sheet.url}`
-          ).join('\n');
+          
+          // Get recommended resources
+          const recommendedResources = resourceRecommender.recommendResources(
+            enhancedQuery.topicFocus,
+            validatedData.userType,
+            validatedData.question
+          );
           
           sendChunk({ 
             type: 'status', 
@@ -117,28 +163,100 @@ export async function POST(request: NextRequest) {
           });
           
           const contextMessages = validatedData.context?.previousMessages?.slice(-5) || [];
-          const conversationContext = contextMessages
-            .map(msg => `${msg.role.toUpperCase()}: ${msg.content}`)
-            .join('\n');
+          // const conversationContext = contextMessages
+          //   .map(msg => `${msg.role.toUpperCase()}: ${msg.content}`)
+          //   .join('\n');
           
           let fullResponse = '';
           let chunkCount = 0;
           const startTime = Date.now();
           
-          await gemini.generateStreamingResponse(
+          // Format the response with Sue's chat style (needed for fallback)
+          const responseStructure = sueLarkeyHandler.formatWithChatStyle(
+            frameworkAnalysis,
             validatedData.question,
-            searchResults,
-            [], // Agent insights will be added in Phase 3
-            validatedData.userType,
-            (chunk) => {
-              fullResponse += chunk;
-              chunkCount++;
-              sendChunk({ 
-                type: 'content', 
-                data: { content: chunk, chunkIndex: chunkCount } 
+            validatedData.userType
+          );
+          
+          try {
+            
+            // Create simplified agent insights for Gemini - keep it minimal to avoid issues
+            const simplifiedInsights = [];
+            
+            // Only add insights if they're valid
+            if (frameworkAnalysis && frameworkAnalysis.strategies.length > 0) {
+              simplifiedInsights.push({
+                framework: `Behavior type: ${frameworkAnalysis.behaviorType}`,
+                perspective: frameworkAnalysis.perspectiveAnalysis.substring(0, 200),
+                strategies: frameworkAnalysis.strategies.slice(0, 3).map(s => 
+                  `Strategy #${s.number}: ${s.description.substring(0, 100)}`
+                ).join('; ')
               });
             }
-          );
+            
+            try {
+              await Promise.race([
+                gemini.generateStreamingResponse(
+                  validatedData.question,
+                  searchResults,
+                  simplifiedInsights, // Simplified insights to avoid serialization issues
+                  validatedData.userType,
+                  (chunk) => {
+                    fullResponse += chunk;
+                    chunkCount++;
+                    sendChunk({ 
+                      type: 'content', 
+                      data: { content: chunk, chunkIndex: chunkCount } 
+                    });
+                  }
+                ),
+                new Promise((_, reject) => 
+                  setTimeout(() => reject(new Error('Response generation timeout')), 30000) // Increased to 30 seconds
+                )
+              ]);
+            } catch (streamError) {
+              console.log('Streaming failed, trying fallback response generation');
+              
+              // Fallback: Generate a non-streaming response
+              const fallbackResponse = await gemini.generateResponse(
+                validatedData.question,
+                searchResults,
+                simplifiedInsights,
+                validatedData.userType
+              );
+              
+              // Send the fallback response in chunks to simulate streaming
+              const chunkSize = 100;
+              for (let i = 0; i < fallbackResponse.length; i += chunkSize) {
+                const chunk = fallbackResponse.slice(i, i + chunkSize);
+                fullResponse += chunk;
+                chunkCount++;
+                sendChunk({ 
+                  type: 'content', 
+                  data: { content: chunk, chunkIndex: chunkCount } 
+                });
+                // Small delay to simulate streaming
+                await new Promise(resolve => setTimeout(resolve, 50));
+              }
+            }
+          } catch (error) {
+            console.error('Response generation failed completely:', error);
+            
+            // Emergency fallback response
+            const emergencyResponse = responseStructure.opening + 
+              "\n\nI understand your concern. " + frameworkAnalysis.perspectiveAnalysis +
+              "\n\nHere are some strategies to try:\n" +
+              frameworkAnalysis.strategies.map((s, i) => 
+                `${i + 1}. ${s.description}\n`
+              ).join('') +
+              "\n\n" + responseStructure.closing;
+            
+            fullResponse = emergencyResponse;
+            sendChunk({ 
+              type: 'content', 
+              data: { content: emergencyResponse, chunkIndex: 1 } 
+            });
+          }
           
           const processingTime = Date.now() - startTime;
           const tokensUsed = await gemini.countTokens(
@@ -158,10 +276,11 @@ export async function POST(request: NextRequest) {
               processingTime,
               tokensUsed,
               confidence: 0.92,
-              activeAgents: ['sensory-processing', 'behavior-analysis'],
+              activeAgents: activeAgentNames,
               suggestedFollowUps: generateFollowUps(validatedData.question, validatedData.userType),
               sources: sourceAttributions,
               tipSheets: relevantTipSheets,
+              recommendedResources: recommendedResources,
             } 
           });
           
@@ -173,21 +292,22 @@ export async function POST(request: NextRequest) {
             } 
           });
           
-        } catch (error: any) {
+        } catch (error) {
           console.error('Stream processing error:', error);
-          controller.enqueue(
-            encoder.encode(
-              `data: ${JSON.stringify({
-                type: 'error',
-                data: { 
-                  message: 'An error occurred while processing your question. Please try again.',
-                  error: error.message,
-                },
-              })}\n\n`
-            )
-          );
+          sendChunk({
+            type: 'error',
+            data: { 
+              message: 'An error occurred while processing your question. Please try again.',
+              error: error.message,
+            },
+          });
         } finally {
-          controller.close();
+          isClosed = true;
+          try {
+            controller.close();
+          } catch (e) {
+            // Controller might already be closed
+          }
         }
       },
     });
@@ -202,7 +322,7 @@ export async function POST(request: NextRequest) {
       },
     });
     
-  } catch (error: any) {
+  } catch (error) {
     console.error('API route error:', error);
     
     if (error instanceof z.ZodError) {

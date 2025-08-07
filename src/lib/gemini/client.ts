@@ -16,7 +16,7 @@ export class GeminiClient {
         topK: GEMINI_CONFIG.topK,
         topP: GEMINI_CONFIG.topP,
       },
-      safetySettings: GEMINI_CONFIG.safetySettings as any,
+      safetySettings: GEMINI_CONFIG.safetySettings,
     });
     
     this.proModel = this.client.getGenerativeModel({
@@ -27,7 +27,7 @@ export class GeminiClient {
         topK: GEMINI_CONFIG.topK,
         topP: GEMINI_CONFIG.topP,
       },
-      safetySettings: GEMINI_CONFIG.safetySettings as any,
+      safetySettings: GEMINI_CONFIG.safetySettings,
     });
   }
   
@@ -51,6 +51,33 @@ export class GeminiClient {
     }
     
     throw new Error('Failed to search knowledge after retries');
+  }
+  
+  async multiPassSearch(
+    queries: string[],
+    knowledgeBase: string,
+    retries = 2
+  ): Promise<string[]> {
+    const results: string[] = [];
+    
+    // Process queries in parallel batches of 3 to avoid overwhelming the API
+    const batchSize = 3;
+    for (let i = 0; i < queries.length; i += batchSize) {
+      const batch = queries.slice(i, i + batchSize);
+      const batchPromises = batch.map(query => 
+        this.searchKnowledge(query, knowledgeBase, retries)
+      );
+      
+      try {
+        const batchResults = await Promise.all(batchPromises);
+        results.push(...batchResults);
+      } catch (error) {
+        console.error('Batch search failed:', error);
+        // Continue with partial results
+      }
+    }
+    
+    return results;
   }
   
   async analyzeQuestion(

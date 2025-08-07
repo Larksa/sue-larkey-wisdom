@@ -1,0 +1,801 @@
+
+> sue-larkey-wisdom@0.1.0 dev
+> next dev -p 3000
+
+   ▲ Next.js 15.4.5
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.0.246:3000
+   - Environments: .env
+   - Experiments (use with caution):
+     · serverActions
+
+ ✓ Starting...
+ ✓ Ready in 1477ms
+ ○ Compiling / ...
+ ✓ Compiled / in 1191ms (685 modules)
+ HEAD / 200 in 1501ms
+ GET / 200 in 34ms
+ GET / 200 in 105ms
+ ✓ Compiled /favicon.ico in 209ms (455 modules)
+ GET /favicon.ico 200 in 312ms
+ ✓ Compiled /dashboard in 317ms (717 modules)
+ GET /dashboard 200 in 442ms
+ GET /dashboard 200 in 14ms
+ ✓ Compiled /dashboard/chat in 364ms (769 modules)
+ GET /dashboard/chat 200 in 436ms
+ ✓ Compiled /api/chat/ask in 298ms (812 modules)
+Failed to load subscription: TypeError: Failed to parse URL from /api/subscription/status?userId=current-user
+    at UsageTracker.getUserSubscription (src/lib/subscription/usage-tracker.ts:25:29)
+    at UsageTracker.loadUserData (src/lib/subscription/usage-tracker.ts:19:35)
+    at UsageTracker.canAskQuestion (src/lib/subscription/usage-tracker.ts:87:17)
+    at POST (src/app/api/chat/ask/route.ts:43:38)
+  23 |   private async getUserSubscription(): Promise<UserSubscription | null> {
+  24 |     try {
+> 25 |       const response = await fetch(`/api/subscription/status?userId=${this.userId}`);
+     |                             ^
+  26 |       if (response.ok) {
+  27 |         return await response.json();
+  28 |       } {
+  [cause]: TypeError: Invalid URL
+      at UsageTracker.getUserSubscription (src/lib/subscription/usage-tracker.ts:25:29)
+      at UsageTracker.loadUserData (src/lib/subscription/usage-tracker.ts:19:35)
+      at UsageTracker.canAskQuestion (src/lib/subscription/usage-tracker.ts:87:17)
+      at POST (src/app/api/chat/ask/route.ts:43:38)
+    23 |   private async getUserSubscription(): Promise<UserSubscription | null> {
+    24 |     try {
+  > 25 |       const response = await fetch(`/api/subscription/status?userId=${this.userId}`);
+       |                             ^
+    26 |       if (response.ok) {
+    27 |         return await response.json();
+    28 |       } {
+    code: 'ERR_INVALID_URL',
+    input: '/api/subscription/status?userId=current-user'
+  }
+}
+Failed to load usage: TypeError: Failed to parse URL from /api/usage/tracking?userId=current-user
+    at UsageTracker.getUsageTracking (src/lib/subscription/usage-tracker.ts:48:29)
+    at UsageTracker.loadUserData (src/lib/subscription/usage-tracker.ts:20:28)
+    at async UsageTracker.canAskQuestion (src/lib/subscription/usage-tracker.ts:87:6)
+    at async POST (src/app/api/chat/ask/route.ts:43:19)
+  46 |   private async getUsageTracking(): Promise<UsageTracking> {
+  47 |     try {
+> 48 |       const response = await fetch(`/api/usage/tracking?userId=${this.userId}`);
+     |                             ^
+  49 |       if (response.ok) {
+  50 |         const data = await response.json();
+  51 |         return { {
+  [cause]: TypeError: Invalid URL
+      at UsageTracker.getUsageTracking (src/lib/subscription/usage-tracker.ts:48:29)
+      at UsageTracker.loadUserData (src/lib/subscription/usage-tracker.ts:20:28)
+      at async UsageTracker.canAskQuestion (src/lib/subscription/usage-tracker.ts:87:6)
+      at async POST (src/app/api/chat/ask/route.ts:43:19)
+    46 |   private async getUsageTracking(): Promise<UsageTracking> {
+    47 |     try {
+  > 48 |       const response = await fetch(`/api/usage/tracking?userId=${this.userId}`);
+       |                             ^
+    49 |       if (response.ok) {
+    50 |         const data = await response.json();
+    51 |         return { {
+    code: 'ERR_INVALID_URL',
+    input: '/api/usage/tracking?userId=current-user'
+  }
+}
+Failed to save usage: TypeError: Failed to parse URL from /api/usage/record
+    at UsageTracker.saveUsage (src/lib/subscription/usage-tracker.ts:157:12)
+    at UsageTracker.recordQuestion (src/lib/subscription/usage-tracker.ts:152:15)
+    at Object.start (src/app/api/chat/ask/route.ts:148:29)
+  155 |   private async saveUsage(): Promise<void> {
+  156 |     try {
+> 157 |       await fetch('/api/usage/record', {
+      |            ^
+  158 |         method: 'POST',
+  159 |         headers: { 'Content-Type': 'application/json' },
+  160 |         body: JSON.stringify({ {
+  [cause]: TypeError: Invalid URL
+      at UsageTracker.saveUsage (src/lib/subscription/usage-tracker.ts:157:12)
+      at UsageTracker.recordQuestion (src/lib/subscription/usage-tracker.ts:152:15)
+      at Object.start (src/app/api/chat/ask/route.ts:148:29)
+    155 |   private async saveUsage(): Promise<void> {
+    156 |     try {
+  > 157 |       await fetch('/api/usage/record', {
+        |            ^
+    158 |         method: 'POST',
+    159 |         headers: { 'Content-Type': 'application/json' },
+    160 |         body: JSON.stringify({ {
+    code: 'ERR_INVALID_URL',
+    input: '/api/usage/record'
+  }
+}
+ POST /api/chat/ask 200 in 11542ms
+Failed to load subscription: TypeError: Failed to parse URL from /api/subscription/status?userId=current-user
+    at UsageTracker.getUserSubscription (src/lib/subscription/usage-tracker.ts:25:29)
+    at UsageTracker.loadUserData (src/lib/subscription/usage-tracker.ts:19:35)
+    at UsageTracker.canAskQuestion (src/lib/subscription/usage-tracker.ts:87:17)
+    at POST (src/app/api/chat/ask/route.ts:43:38)
+  23 |   private async getUserSubscription(): Promise<UserSubscription | null> {
+  24 |     try {
+> 25 |       const response = await fetch(`/api/subscription/status?userId=${this.userId}`);
+     |                             ^
+  26 |       if (response.ok) {
+  27 |         return await response.json();
+  28 |       } {
+  [cause]: TypeError: Invalid URL
+      at UsageTracker.getUserSubscription (src/lib/subscription/usage-tracker.ts:25:29)
+      at UsageTracker.loadUserData (src/lib/subscription/usage-tracker.ts:19:35)
+      at UsageTracker.canAskQuestion (src/lib/subscription/usage-tracker.ts:87:17)
+      at POST (src/app/api/chat/ask/route.ts:43:38)
+    23 |   private async getUserSubscription(): Promise<UserSubscription | null> {
+    24 |     try {
+  > 25 |       const response = await fetch(`/api/subscription/status?userId=${this.userId}`);
+       |                             ^
+    26 |       if (response.ok) {
+    27 |         return await response.json();
+    28 |       } {
+    code: 'ERR_INVALID_URL',
+    input: '/api/subscription/status?userId=current-user'
+  }
+}
+Failed to load usage: TypeError: Failed to parse URL from /api/usage/tracking?userId=current-user
+    at UsageTracker.getUsageTracking (src/lib/subscription/usage-tracker.ts:48:29)
+    at UsageTracker.loadUserData (src/lib/subscription/usage-tracker.ts:20:28)
+    at async UsageTracker.canAskQuestion (src/lib/subscription/usage-tracker.ts:87:6)
+    at async POST (src/app/api/chat/ask/route.ts:43:19)
+  46 |   private async getUsageTracking(): Promise<UsageTracking> {
+  47 |     try {
+> 48 |       const response = await fetch(`/api/usage/tracking?userId=${this.userId}`);
+     |                             ^
+  49 |       if (response.ok) {
+  50 |         const data = await response.json();
+  51 |         return { {
+  [cause]: TypeError: Invalid URL
+      at UsageTracker.getUsageTracking (src/lib/subscription/usage-tracker.ts:48:29)
+      at UsageTracker.loadUserData (src/lib/subscription/usage-tracker.ts:20:28)
+      at async UsageTracker.canAskQuestion (src/lib/subscription/usage-tracker.ts:87:6)
+      at async POST (src/app/api/chat/ask/route.ts:43:19)
+    46 |   private async getUsageTracking(): Promise<UsageTracking> {
+    47 |     try {
+  > 48 |       const response = await fetch(`/api/usage/tracking?userId=${this.userId}`);
+       |                             ^
+    49 |       if (response.ok) {
+    50 |         const data = await response.json();
+    51 |         return { {
+    code: 'ERR_INVALID_URL',
+    input: '/api/usage/tracking?userId=current-user'
+  }
+}
+Failed to save usage: TypeError: Failed to parse URL from /api/usage/record
+    at UsageTracker.saveUsage (src/lib/subscription/usage-tracker.ts:157:12)
+    at UsageTracker.recordQuestion (src/lib/subscription/usage-tracker.ts:152:15)
+    at Object.start (src/app/api/chat/ask/route.ts:148:29)
+  155 |   private async saveUsage(): Promise<void> {
+  156 |     try {
+> 157 |       await fetch('/api/usage/record', {
+      |            ^
+  158 |         method: 'POST',
+  159 |         headers: { 'Content-Type': 'application/json' },
+  160 |         body: JSON.stringify({ {
+  [cause]: TypeError: Invalid URL
+      at UsageTracker.saveUsage (src/lib/subscription/usage-tracker.ts:157:12)
+      at UsageTracker.recordQuestion (src/lib/subscription/usage-tracker.ts:152:15)
+      at Object.start (src/app/api/chat/ask/route.ts:148:29)
+    155 |   private async saveUsage(): Promise<void> {
+    156 |     try {
+  > 157 |       await fetch('/api/usage/record', {
+        |            ^
+    158 |         method: 'POST',
+    159 |         headers: { 'Content-Type': 'application/json' },
+    160 |         body: JSON.stringify({ {
+    code: 'ERR_INVALID_URL',
+    input: '/api/usage/record'
+  }
+}
+ POST /api/chat/ask 200 in 13934ms
+ ✓ Compiled in 295ms (757 modules)
+ GET /dashboard/chat 200 in 123ms
+ ✓ Compiled in 91ms (285 modules)
+ GET /dashboard/chat 200 in 11ms
+ ✓ Compiled in 83ms (285 modules)
+ GET /dashboard/chat 200 in 14ms
+ ✓ Compiled in 78ms (285 modules)
+ GET /dashboard/chat 200 in 12ms
+ ✓ Compiled /api/chat/ask in 155ms (517 modules)
+ GET /dashboard/chat 200 in 156ms
+ ✓ Compiled /_not-found in 225ms (789 modules)
+ GET /api/subscription/status?userId=test-user 404 in 472ms
+ GET /api/usage/tracking?userId=test-user 404 in 49ms
+ POST /api/chat/ask 200 in 5001ms
+Streaming generation failed: TypeError: Invalid state: Controller is already closed
+    at sendChunk (src/app/api/chat/ask/route.ts:64:23)
+    at eval (src/app/api/chat/ask/route.ts:136:14)
+    at GeminiClient.generateStreamingResponse (src/lib/gemini/client.ts:145:10)
+    at async Object.start (src/app/api/chat/ask/route.ts:128:10)
+  62 |         try {
+  63 |           const sendChunk = (chunk: StreamChunk) => {
+> 64 |             controller.enqueue(
+     |                       ^
+  65 |               encoder.encode(`data: ${JSON.stringify(chunk)}\n\n`)
+  66 |             );
+  67 |           }; {
+  code: 'ERR_INVALID_STATE'
+}
+Stream processing error: TypeError: Invalid state: Controller is already closed
+    at sendChunk (src/app/api/chat/ask/route.ts:64:23)
+    at eval (src/app/api/chat/ask/route.ts:136:14)
+    at GeminiClient.generateStreamingResponse (src/lib/gemini/client.ts:145:10)
+    at async Object.start (src/app/api/chat/ask/route.ts:128:10)
+  62 |         try {
+  63 |           const sendChunk = (chunk: StreamChunk) => {
+> 64 |             controller.enqueue(
+     |                       ^
+  65 |               encoder.encode(`data: ${JSON.stringify(chunk)}\n\n`)
+  66 |             );
+  67 |           }; {
+  code: 'ERR_INVALID_STATE'
+}
+ ✓ Compiled in 222ms (803 modules)
+ GET /dashboard/chat 200 in 56ms
+ ✓ Compiled in 197ms (803 modules)
+ GET /dashboard/chat 200 in 37ms
+ GET /dashboard/chat 200 in 122ms
+ ✓ Compiled /favicon.ico in 224ms (489 modules)
+ GET /favicon.ico 200 in 313ms
+ ✓ Compiled /api/chat/ask in 142ms (531 modules)
+ ✓ Compiled /_not-found in 102ms (532 modules)
+ GET /api/subscription/status?userId=current-user 404 in 280ms
+ GET /api/usage/tracking?userId=current-user 404 in 54ms
+ POST /api/chat/ask 200 in 10797ms
+ POST /api/usage/record 404 in 27ms
+ GET /api/subscription/status?userId=current-user 404 in 55ms
+ GET /api/usage/tracking?userId=current-user 404 in 58ms
+ POST /api/chat/ask 200 in 9834ms
+ POST /api/usage/record 404 in 32ms
+ GET /api/subscription/status?userId=current-user 404 in 53ms
+ GET /api/usage/tracking?userId=current-user 404 in 30ms
+ POST /api/chat/ask 200 in 12264ms
+ POST /api/usage/record 404 in 31ms
+ GET /api/subscription/status?userId=current-user 404 in 50ms
+ GET /api/usage/tracking?userId=current-user 404 in 30ms
+ POST /api/chat/ask 200 in 10437ms
+ POST /api/usage/record 404 in 30ms
+ ✓ Compiled in 139ms (285 modules)
+ GET /dashboard/chat 200 in 39ms
+ ✓ Compiled in 118ms (285 modules)
+ GET /dashboard/chat 200 in 20ms
+ ✓ Compiled in 89ms (285 modules)
+ GET /dashboard/chat 200 in 14ms
+ ✓ Compiled in 347ms (757 modules)
+ GET /dashboard/chat 200 in 114ms
+ ✓ Compiled in 226ms (757 modules)
+ GET /dashboard/chat 200 in 89ms
+ ⨯ ./src/components/chat/chat-message-bubble.tsx:5:1
+Module not found: Can't resolve '@heroicons/react/24/outline'
+  3 | import { useState } from 'react';
+  4 | import { ChatMessage } from '@/lib/types/chat';
+> 5 | import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/outline';
+    | ^
+  6 |
+  7 | interface ChatMessageBubbleProps {
+  8 |   message: ChatMessage;
+
+https://nextjs.org/docs/messages/module-not-found
+
+Import trace for requested module:
+./src/components/chat/chat-message-list.tsx
+./src/components/chat/chat-interface.tsx
+./src/app/dashboard/chat/page.tsx
+ ✓ Compiled in 189ms (763 modules)
+ GET /dashboard/chat 200 in 44ms
+ ✓ Compiled in 82ms (288 modules)
+ GET /dashboard/chat 200 in 11ms
+ ✓ Compiled in 84ms (288 modules)
+ GET /dashboard/chat 200 in 15ms
+ ✓ Compiled in 148ms (288 modules)
+ GET /dashboard/chat 200 in 18ms
+ ✓ Compiled in 122ms (288 modules)
+ GET /dashboard/chat 200 in 29ms
+ ✓ Compiled in 86ms (288 modules)
+ GET /dashboard/chat 200 in 11ms
+ ✓ Compiled /api/chat/ask in 368ms (522 modules)
+ GET /dashboard/chat 200 in 169ms
+ ✓ Compiled /_not-found in 150ms (523 modules)
+ GET /api/subscription/status?userId=test-user 404 in 388ms
+ GET /api/usage/tracking?userId=test-user 404 in 47ms
+ POST /api/chat/ask 200 in 10002ms
+Failed to send chunk: TypeError: Invalid state: Controller is already closed
+    at sendChunk (src/app/api/chat/ask/route.ts:69:25)
+    at eval (src/app/api/chat/ask/route.ts:164:14)
+    at GeminiClient.generateStreamingResponse (src/lib/gemini/client.ts:172:10)
+    at async Object.start (src/app/api/chat/ask/route.ts:156:10)
+  67 |           if (!isClosed) {
+  68 |             try {
+> 69 |               controller.enqueue(
+     |                         ^
+  70 |                 encoder.encode(`data: ${JSON.stringify(chunk)}\n\n`)
+  71 |               );
+  72 |             } catch (e) { {
+  code: 'ERR_INVALID_STATE'
+}
+Failed to send chunk: TypeError: Invalid state: Controller is already closed
+    at sendChunk (src/app/api/chat/ask/route.ts:69:25)
+    at eval (src/app/api/chat/ask/route.ts:164:14)
+    at GeminiClient.generateStreamingResponse (src/lib/gemini/client.ts:172:10)
+    at async Object.start (src/app/api/chat/ask/route.ts:156:10)
+  67 |           if (!isClosed) {
+  68 |             try {
+> 69 |               controller.enqueue(
+     |                         ^
+  70 |                 encoder.encode(`data: ${JSON.stringify(chunk)}\n\n`)
+  71 |               );
+  72 |             } catch (e) { {
+  code: 'ERR_INVALID_STATE'
+}
+Failed to send chunk: TypeError: Invalid state: Controller is already closed
+    at sendChunk (src/app/api/chat/ask/route.ts:69:25)
+    at eval (src/app/api/chat/ask/route.ts:164:14)
+    at GeminiClient.generateStreamingResponse (src/lib/gemini/client.ts:172:10)
+    at async Object.start (src/app/api/chat/ask/route.ts:156:10)
+  67 |           if (!isClosed) {
+  68 |             try {
+> 69 |               controller.enqueue(
+     |                         ^
+  70 |                 encoder.encode(`data: ${JSON.stringify(chunk)}\n\n`)
+  71 |               );
+  72 |             } catch (e) { {
+  code: 'ERR_INVALID_STATE'
+}
+Failed to send chunk: TypeError: Invalid state: Controller is already closed
+    at sendChunk (src/app/api/chat/ask/route.ts:69:25)
+    at eval (src/app/api/chat/ask/route.ts:164:14)
+    at GeminiClient.generateStreamingResponse (src/lib/gemini/client.ts:172:10)
+    at async Object.start (src/app/api/chat/ask/route.ts:156:10)
+  67 |           if (!isClosed) {
+  68 |             try {
+> 69 |               controller.enqueue(
+     |                         ^
+  70 |                 encoder.encode(`data: ${JSON.stringify(chunk)}\n\n`)
+  71 |               );
+  72 |             } catch (e) { {
+  code: 'ERR_INVALID_STATE'
+}
+Failed to send chunk: TypeError: Invalid state: Controller is already closed
+    at sendChunk (src/app/api/chat/ask/route.ts:69:25)
+    at Object.start (src/app/api/chat/ask/route.ts:181:10)
+  67 |           if (!isClosed) {
+  68 |             try {
+> 69 |               controller.enqueue(
+     |                         ^
+  70 |                 encoder.encode(`data: ${JSON.stringify(chunk)}\n\n`)
+  71 |               );
+  72 |             } catch (e) { {
+  code: 'ERR_INVALID_STATE'
+}
+Failed to send chunk: TypeError: Invalid state: Controller is already closed
+    at sendChunk (src/app/api/chat/ask/route.ts:69:25)
+    at Object.start (src/app/api/chat/ask/route.ts:197:10)
+  67 |           if (!isClosed) {
+  68 |             try {
+> 69 |               controller.enqueue(
+     |                         ^
+  70 |                 encoder.encode(`data: ${JSON.stringify(chunk)}\n\n`)
+  71 |               );
+  72 |             } catch (e) { {
+  code: 'ERR_INVALID_STATE'
+}
+ POST /api/usage/record 404 in 34ms
+ GET /dashboard/chat 200 in 64ms
+ ✓ Compiled /favicon.ico in 217ms (495 modules)
+ GET /favicon.ico 200 in 299ms
+ ✓ Compiled /api/chat/ask in 111ms (537 modules)
+ GET /api/subscription/status?userId=current-user 404 in 149ms
+ GET /api/usage/tracking?userId=current-user 404 in 41ms
+ POST /api/chat/ask 200 in 8738ms
+ POST /api/usage/record 404 in 32ms
+ ✓ Compiled in 259ms (763 modules)
+ GET /dashboard/chat 200 in 118ms
+ ✓ Compiled in 235ms (763 modules)
+ GET /dashboard/chat 200 in 84ms
+ ✓ Compiled in 140ms (288 modules)
+ GET /dashboard/chat 200 in 16ms
+ ✓ Compiled /api/chat/ask in 115ms (522 modules)
+ GET /dashboard/chat 200 in 152ms
+ ✓ Compiled /_not-found in 77ms (523 modules)
+ GET /api/subscription/status?userId=test-user 404 in 294ms
+ GET /api/usage/tracking?userId=test-user 404 in 39ms
+ POST /api/chat/ask 200 in 14350ms
+ POST /api/usage/record 404 in 28ms
+ GET /dashboard/chat 200 in 49ms
+ ✓ Compiled /favicon.ico in 252ms (537 modules)
+ GET /favicon.ico 200 in 330ms
+ GET /api/subscription/status?userId=current-user 404 in 139ms
+ GET /api/usage/tracking?userId=current-user 404 in 52ms
+Multi-pass search timed out, using single search
+ POST /api/chat/ask 200 in 16329ms
+ POST /api/usage/record 404 in 38ms
+ GET /api/subscription/status?userId=current-user 404 in 50ms
+ GET /api/usage/tracking?userId=current-user 404 in 28ms
+ POST /api/chat/ask 200 in 12217ms
+ POST /api/usage/record 404 in 53ms
+ GET /api/subscription/status?userId=current-user 404 in 52ms
+ GET /api/usage/tracking?userId=current-user 404 in 30ms
+ POST /api/chat/ask 200 in 10160ms
+ POST /api/usage/record 404 in 31ms
+ ✓ Compiled in 143ms (288 modules)
+ GET /dashboard/chat 200 in 55ms
+ ✓ Compiled in 140ms (288 modules)
+ GET /dashboard/chat 200 in 15ms
+ ✓ Compiled in 82ms (288 modules)
+ GET /dashboard/chat 200 in 11ms
+ ✓ Compiled in 129ms (288 modules)
+ GET /dashboard/chat 200 in 31ms
+ ✓ Compiled in 109ms (288 modules)
+ GET /dashboard/chat 200 in 27ms
+ ✓ Compiled in 106ms (288 modules)
+ GET /dashboard/chat 200 in 31ms
+ ✓ Compiled in 246ms (763 modules)
+ GET /dashboard/chat 200 in 132ms
+ ✓ Compiled in 82ms (288 modules)
+ GET /dashboard/chat 200 in 14ms
+ ✓ Compiled in 76ms (288 modules)
+ GET /dashboard/chat 200 in 12ms
+ ✓ Compiled in 109ms (288 modules)
+ GET /dashboard/chat 200 in 22ms
+ ✓ Compiled in 127ms (288 modules)
+ GET /dashboard/chat 200 in 28ms
+ ✓ Compiled in 126ms (288 modules)
+ GET /dashboard/chat 200 in 31ms
+ ✓ Compiled in 78ms (288 modules)
+ GET /dashboard/chat 200 in 11ms
+ ✓ Compiled in 76ms (288 modules)
+ GET /dashboard/chat 200 in 10ms
+ ✓ Compiled in 75ms (288 modules)
+ GET /dashboard/chat 200 in 12ms
+ ✓ Compiled in 161ms (288 modules)
+ GET /dashboard/chat 200 in 60ms
+ ✓ Compiled in 73ms (288 modules)
+ GET /dashboard/chat 200 in 11ms
+ ✓ Compiled in 84ms (288 modules)
+ GET /dashboard/chat 200 in 14ms
+ ✓ Compiled in 77ms (288 modules)
+ GET /dashboard/chat 200 in 13ms
+ ✓ Compiled in 81ms (288 modules)
+ GET /dashboard/chat 200 in 11ms
+ ✓ Compiled in 116ms (288 modules)
+ GET /dashboard/chat 200 in 21ms
+ ✓ Compiled in 100ms (288 modules)
+ GET /dashboard/chat 200 in 30ms
+ ✓ Compiled in 101ms (288 modules)
+ GET /dashboard/chat 200 in 14ms
+ GET /dashboard/chat 200 in 116ms
+ ✓ Compiled /favicon.ico in 132ms (492 modules)
+ GET /favicon.ico 200 in 228ms
+ ✓ Compiled /api/chat/ask in 188ms (537 modules)
+ GET /dashboard/chat 200 in 110ms
+ ✓ Compiled /_not-found in 112ms (538 modules)
+ GET /api/subscription/status?userId=current-user 404 in 326ms
+ GET /api/usage/tracking?userId=current-user 404 in 46ms
+ POST /api/chat/ask 200 in 13520ms
+ POST /api/usage/record 404 in 30ms
+ ✓ Compiled in 227ms (763 modules)
+ GET /dashboard/chat 200 in 104ms
+ ✓ Compiled in 92ms (288 modules)
+ GET /dashboard/chat 200 in 12ms
+ ✓ Compiled in 73ms (288 modules)
+ GET /dashboard/chat 200 in 13ms
+ ✓ Compiled in 99ms (288 modules)
+ GET /dashboard/chat 200 in 15ms
+ ✓ Compiled in 96ms (288 modules)
+ ⨯ [Error: ENOENT: no such file or directory, open '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json',
+  page: '/dashboard/chat'
+}
+ ○ Compiling /_error ...
+ ✓ Compiled /_error in 574ms (1078 modules)
+ ⨯ [Error: ENOENT: no such file or directory, open '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'
+}
+ GET /dashboard/chat 500 in 1771ms
+ ⨯ [Error: ENOENT: no such file or directory, open '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json',
+  page: '/dashboard/chat'
+}
+ ⨯ [Error: ENOENT: no such file or directory, open '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'
+}
+ GET /dashboard/chat 500 in 488ms
+ ⨯ [Error: ENOENT: no such file or directory, open '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json',
+  page: '/dashboard/chat'
+}
+ ⨯ [Error: ENOENT: no such file or directory, open '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'
+}
+ GET /dashboard/chat 500 in 402ms
+ ⨯ [Error: ENOENT: no such file or directory, open '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json',
+  page: '/dashboard/chat'
+}
+ ⨯ [Error: ENOENT: no such file or directory, open '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'
+}
+ GET /dashboard/chat 500 in 459ms
+ ✓ Compiled /_not-found in 366ms (1092 modules)
+ ✓ Compiled in 0ms (659 modules)
+ ⨯ [Error: ENOENT: no such file or directory, open '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'
+}
+ GET /_next/static/webpack/953c6ecf6cda7f2d.webpack.hot-update.json 500 in 635ms
+ ⨯ [Error: ENOENT: no such file or directory, open '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json',
+  page: '/dashboard/chat'
+}
+ ⚠ Fast Refresh had to perform a full reload due to a runtime error.
+ GET /dashboard/chat 500 in 663ms
+ ⨯ [Error: ENOENT: no such file or directory, open '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json',
+  page: '/dashboard/chat'
+}
+ ⨯ [Error: ENOENT: no such file or directory, open '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'
+}
+ ⨯ [Error: ENOENT: no such file or directory, open '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'
+}
+ GET /dashboard/chat 500 in 469ms
+ ✓ Compiled /favicon.ico in 333ms (676 modules)
+ ⨯ [Error: ENOENT: no such file or directory, open '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json',
+  page: '/favicon.ico'
+}
+ GET /favicon.ico 500 in 463ms
+ ✓ Compiled in 163ms (436 modules)
+ ⨯ [Error: ENOENT: no such file or directory, open '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'
+}
+ GET /_next/static/webpack/953c6ecf6cda7f2d.webpack.hot-update.json 500 in 244ms
+ ⚠ Fast Refresh had to perform a full reload. Read more: https://nextjs.org/docs/messages/fast-refresh-reload
+ ⨯ [Error: ENOENT: no such file or directory, open '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json',
+  page: '/dashboard/chat'
+}
+ ⨯ [Error: ENOENT: no such file or directory, open '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json',
+  page: '/dashboard/chat'
+}
+ ✓ Compiled in 640ms (1098 modules)
+ ⨯ [Error: ENOENT: no such file or directory, open '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'
+}
+ ⨯ [Error: ENOENT: no such file or directory, open '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'
+}
+ GET /dashboard/chat 500 in 936ms
+ ⨯ [Error: ENOENT: no such file or directory, open '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json',
+  page: '/favicon.ico'
+}
+ GET /favicon.ico 500 in 82ms
+ ✓ Compiled in 119ms (436 modules)
+ ⨯ [Error: ENOENT: no such file or directory, open '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'
+}
+ GET /_next/static/webpack/953c6ecf6cda7f2d.webpack.hot-update.json 500 in 221ms
+ ⚠ Fast Refresh had to perform a full reload. Read more: https://nextjs.org/docs/messages/fast-refresh-reload
+ ⨯ [Error: ENOENT: no such file or directory, open '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json',
+  page: '/dashboard/chat'
+}
+ ✓ Compiled in 511ms (1098 modules)
+ ⨯ [Error: ENOENT: no such file or directory, open '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'
+}
+ GET /dashboard/chat 500 in 756ms
+ ⨯ [Error: ENOENT: no such file or directory, open '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json',
+  page: '/favicon.ico'
+}
+ GET /favicon.ico 500 in 117ms
+ ⨯ Error: Cannot find module './431.js'
+Require stack:
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/.next/server/webpack-runtime.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/.next/server/pages/_document.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/require.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/load-components.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/build/utils.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/build/swc/options.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/build/swc/index.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/build/next-config-ts/transpile-config.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/config.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/next.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/lib/start-server.js
+    at <unknown> (.next/server/app/dashboard/chat/page.js:2:7386)
+    at Object.<anonymous> (.next/server/app/dashboard/chat/page.js:2:7439) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [Array],
+  page: '/dashboard/chat'
+}
+ ⨯ [Error: ENOENT: no such file or directory, open '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'
+}
+ GET /dashboard/chat 500 in 313ms
+ ⨯ Error: Cannot find module './431.js'
+Require stack:
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/.next/server/webpack-runtime.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/.next/server/pages/_document.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/require.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/load-components.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/build/utils.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/build/swc/options.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/build/swc/index.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/build/next-config-ts/transpile-config.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/config.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/next.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/lib/start-server.js
+    at <unknown> (.next/server/app/_not-found/page.js:2:7841)
+    at Object.<anonymous> (.next/server/app/_not-found/page.js:2:7894) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [Array]
+}
+ GET /_next/static/chunks/fallback/webpack.js 500 in 33ms
+ ⨯ Error: Cannot find module './431.js'
+Require stack:
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/.next/server/webpack-runtime.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/.next/server/pages/_document.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/require.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/load-components.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/build/utils.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/build/swc/options.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/build/swc/index.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/build/next-config-ts/transpile-config.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/config.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/next.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/lib/start-server.js
+    at <unknown> (.next/server/app/_not-found/page.js:2:7841)
+    at Object.<anonymous> (.next/server/app/_not-found/page.js:2:7894) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [Array]
+}
+ GET /_next/static/chunks/fallback/main.js 500 in 28ms
+ ⨯ Error: Cannot find module './431.js'
+Require stack:
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/.next/server/webpack-runtime.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/.next/server/pages/_document.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/require.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/load-components.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/build/utils.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/build/swc/options.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/build/swc/index.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/build/next-config-ts/transpile-config.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/config.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/next.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/lib/start-server.js
+    at <unknown> (.next/server/app/_not-found/page.js:2:7841)
+    at Object.<anonymous> (.next/server/app/_not-found/page.js:2:7894) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [Array]
+}
+ ⨯ Error: Cannot find module './431.js'
+Require stack:
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/.next/server/webpack-runtime.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/.next/server/pages/_document.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/require.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/load-components.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/build/utils.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/build/swc/options.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/build/swc/index.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/build/next-config-ts/transpile-config.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/config.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/next.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/lib/start-server.js
+    at <unknown> (.next/server/app/_not-found/page.js:2:7841)
+    at Object.<anonymous> (.next/server/app/_not-found/page.js:2:7894) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [Array]
+}
+ GET /_next/static/chunks/fallback/react-refresh.js 500 in 89ms
+ GET /_next/static/chunks/fallback/pages/_app.js 500 in 78ms
+ ⨯ Error: Cannot find module './431.js'
+Require stack:
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/.next/server/webpack-runtime.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/.next/server/pages/_document.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/require.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/load-components.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/build/utils.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/build/swc/options.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/build/swc/index.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/build/next-config-ts/transpile-config.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/config.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/next.js
+- /Users/andrewlarkey/projects/sue-larkey-wisdom/node_modules/next/dist/server/lib/start-server.js
+    at <unknown> (.next/server/app/_not-found/page.js:2:7841)
+    at Object.<anonymous> (.next/server/app/_not-found/page.js:2:7894) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [Array]
+}
+ GET /_next/static/chunks/fallback/pages/_error.js 500 in 99ms
+ ⨯ [Error: ENOENT: no such file or directory, open '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/Users/andrewlarkey/projects/sue-larkey-wisdom/.next/routes-manifest.json',
+  page: '/favicon.ico'
+}
+ GET /favicon.ico 500 in 64ms
+ ✓ Compiled in 125ms (436 modules)
+ ✓ Compiled in 103ms (436 modules)
+ ✓ Compiled in 94ms (436 modules)
+[?25h

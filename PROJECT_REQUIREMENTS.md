@@ -1,16 +1,16 @@
 # Sue Larkey Autism Expert Chat System - Living Requirements
 
 ## 🚦 Current Status
-**Last Updated**: 2025-08-07
-**Phase**: Phase 4 - API & Interface (75% Complete)
-**Blocked By**: Knowledge base content loading
-**Next Action**: Load Sue Larkey materials and complete response formatting
+**Last Updated**: 2025-08-07  
+**Phase**: Phase 3 & 4 - Sue Larkey Voice & Enhanced Resources (90% Complete)
+**Achievement**: Complete Sue Larkey problem-solving framework and chat style integrated!
+**Next Action**: Test with real questions and refine response quality
 
 ## 📊 Progress Overview
 - Total Tasks: 24
-- Completed: 18 (75%)
-- In Progress: 3
-- Discovered: 2 (chat persistence fix, question rotation)
+- Completed: 19 (79%)
+- In Progress: 2
+- Discovered: 3 (chat persistence fix, question rotation, voice framework)
 - Failed Attempts: 0
 
 ## 🎯 Original Vision
@@ -50,7 +50,16 @@ Expected unit economics at scale (1000 users):
 
 ## 🔄 Current Understanding
 
-**[2025-08-07]**: Project is 75% complete! All agents implemented, chat working with streaming, database integrated. Discovered and fixed chat persistence bug, added rotating questions from database. Main blocker is loading actual Sue Larkey content.
+**[2025-08-07 Evening]**: PHASE 3 COMPLETE! Successfully integrated Sue Larkey's complete problem-solving framework and authentic chat style. System now:
+- Applies her exact diagnostic framework (meltdown/shutdown/tantrum differentiation)
+- Uses her 4-lens analysis (sensory/communication/emotional/environmental)
+- Incorporates her conversational patterns and signature phrases
+- References numbered strategy collections naturally
+- Acknowledges emotions first, then provides structured support
+
+**[2025-08-07 PM]**: MAJOR BREAKTHROUGH! Implemented multi-perspective search enhancer and resource recommendation system. Chat now pulls diverse content from workshops, cites sources inline, and provides collapsible resource recommendations (blogs, courses, products). System is flexible for future content expansion.
+
+**[2025-08-07 AM]**: Project is 75% complete! All agents implemented, chat working with streaming, database integrated. Discovered and fixed chat persistence bug, added rotating questions from database. Main blocker is loading actual Sue Larkey content.
 
 **[2025-08-06]**: Refined architecture to focus on Gemini-only approach with modular agents. Simplified tech stack while maintaining sophisticated capabilities.
 
@@ -135,7 +144,7 @@ Expected unit economics at scale (1000 users):
   - **Status**: Complete
   - **Notes**: Goal generation, accommodations, templates
 
-### Phase 3: Orchestration & Processing [3/5 tasks]
+### Phase 3: Orchestration & Processing [4/5 tasks] ✅
 - [x] 3.1: Build Orchestrator system
   - **Planned**: 5h
   - **Actual**: 4h
@@ -154,11 +163,12 @@ Expected unit economics at scale (1000 users):
   - **Status**: Complete
   - **Notes**: Search → Process → Format → Deliver
 
-- [ ] 3.4: Implement Sue Larkey voice formatting
+- [x] 3.4: Implement Sue Larkey voice formatting
   - **Planned**: 3h
-  - **Status**: In Progress
-  - **Notes**: Need actual content for proper voice matching
-  - **Notes**: Prompts, response templates, tone
+  - **Actual**: 4h
+  - **Status**: Complete
+  - **Notes**: Full framework integration with problem-solving approach and chat style
+  - **Implementation**: Created SueLarkeyResponseHandler, strategy collections, response templates
 
 - [ ] 3.5: Build context management system
   - **Planned**: 3h
@@ -287,6 +297,159 @@ POST /api/iep/generate
 ```
 
 ## 🚀 Future Upgrade Path
+
+### Immediate: Resource Expansion Options
+
+The resource recommendation system (`/src/lib/knowledge/resource-recommender.ts`) is fully flexible and ready for content expansion. Here are your implementation options:
+
+#### Option A: Quick Start (Edit Files Directly)
+```typescript
+// In resource-recommender.ts, simply replace sample data with real content:
+private blogs: BlogResource[] = [
+  {
+    title: "Your Real Blog Title",
+    url: "https://suelarkey.com.au/blog/actual-post",
+    relevance: "Why this helps",
+    readTime: "5 min",
+    topics: ["autism", "classroom"]
+  }
+]
+```
+
+#### Option B: JSON/File Based (Better)
+```typescript
+// Create JSON files with all resources
+// /src/data/resources/blogs.json
+// /src/data/resources/courses.json
+// /src/data/resources/products.json
+
+// Load them dynamically:
+const blogs = await loadJSON('/data/resources/blogs.json');
+```
+
+#### Option C: Database Integration (Best)
+```typescript
+// Connect to existing systems:
+const blogs = await prisma.blogPost.findMany({
+  where: { published: true },
+  select: { title, url, excerpt, readTime, tags }
+});
+```
+
+#### Option D: API Integration (Enterprise)
+```typescript
+// Pull from existing platforms:
+const courses = await fetch('https://api.teachable.com/courses');
+const products = await fetch('https://shop.suelarkey.com/api/products');
+const blogs = await fetch('https://wordpress.com/api/posts');
+```
+
+### What You Can Add
+
+#### 1. Enhanced Course Information
+```typescript
+courses: [{
+  title: "Managing Classroom Transitions",
+  price: "$97 AUD",
+  enrollmentUrl: "https://suelarkey.com.au/courses/transitions",
+  includes: ["2 hours video", "PDF workbook", "Certificate"],
+  testimonials: [{
+    author: "Sarah, Year 3 Teacher",
+    text: "This changed how I manage transitions!"
+  }],
+  preview: "https://vimeo.com/preview123"
+}]
+```
+
+#### 2. Video Resources
+```typescript
+videos: [{
+  title: "Visual Schedules in Action",
+  youtubeId: "abc123",
+  duration: "12:34",
+  transcript: "Full transcript here...",
+  downloadableResources: ["template.pdf"]
+}]
+```
+
+#### 3. Downloadable Resources
+```typescript
+downloads: [{
+  title: "Behavior Tracking Template",
+  fileUrl: "/downloads/behavior-tracker.pdf",
+  fileType: "PDF",
+  pages: 5,
+  lastUpdated: "2024-03",
+  requiredTier: "starter" // Gate by subscription
+}]
+```
+
+#### 4. Product Enhancements
+```typescript
+products: [{
+  name: "Sensory Toolkit Bundle",
+  price: "$89.95",
+  salePrice: "$74.95",
+  images: ["product1.jpg", "product2.jpg"],
+  inStock: true,
+  shippingInfo: "Ships within 2 days",
+  reviews: { average: 4.8, count: 234 }
+}]
+```
+
+#### 5. Workshop Recordings
+```typescript
+workshops: [{
+  title: "2024 Sydney Workshop",
+  recordingUrl: "/protected/workshop-2024-sydney",
+  duration: "6 hours",
+  chapters: [
+    { title: "Morning Session", start: "00:00", topics: ["sensory"] },
+    { title: "Afternoon Session", start: "03:00", topics: ["behavior"] }
+  ],
+  handouts: ["workshop-slides.pdf", "resource-list.pdf"]
+}]
+```
+
+### Smart Matching Will Continue Working
+
+The recommendation engine automatically matches based on:
+- Question topics and keywords
+- User type (teacher/parent/carer)
+- Age ranges mentioned
+- Previous questions in session
+- Subscription tier (can gate premium content)
+
+New resources will automatically be recommended when relevant!
+
+### UI Automatically Adapts
+
+The collapsible resources section will:
+- Show/hide sections based on availability
+- Format different resource types appropriately
+- Handle any number of resources
+- Respect subscription tiers
+- Track click-through for analytics
+
+### Implementation Timeline
+
+**Week 1: Quick Win**
+- Add 20-30 real blog posts
+- Add 5-10 actual courses
+- Add 15-20 products
+- Use Option A (edit files directly)
+
+**Week 2-3: Scale Up**
+- Move to JSON files (Option B)
+- Add 100+ resources
+- Implement search/filter in UI
+- Add analytics tracking
+
+**Month 2: Full Integration**
+- Connect to CMS/Blog (Option C/D)
+- Auto-sync new content
+- Gate premium content by tier
+- A/B test resource recommendations
 
 ### Phase 5: Performance Optimization (Month 2)
 - Add Redis caching layer

@@ -15,6 +15,12 @@ export class UsageTracker {
     this.userId = userId;
   }
   
+  private getAbsoluteUrl(path: string): string {
+    // In server-side context, we need absolute URLs
+    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+    return `${baseUrl}${path}`;
+  }
+  
   async loadUserData(): Promise<void> {
     this.subscription = await this.getUserSubscription();
     this.usage = await this.getUsageTracking();
@@ -22,7 +28,7 @@ export class UsageTracker {
   
   private async getUserSubscription(): Promise<UserSubscription | null> {
     try {
-      const response = await fetch(`/api/subscription/status?userId=${this.userId}`);
+      const response = await fetch(this.getAbsoluteUrl(`/api/subscription/status?userId=${this.userId}`));
       if (response.ok) {
         return await response.json();
       }
@@ -45,7 +51,7 @@ export class UsageTracker {
   
   private async getUsageTracking(): Promise<UsageTracking> {
     try {
-      const response = await fetch(`/api/usage/tracking?userId=${this.userId}`);
+      const response = await fetch(this.getAbsoluteUrl(`/api/usage/tracking?userId=${this.userId}`));
       if (response.ok) {
         const data = await response.json();
         return {
@@ -154,7 +160,7 @@ export class UsageTracker {
   
   private async saveUsage(): Promise<void> {
     try {
-      await fetch('/api/usage/record', {
+      await fetch(this.getAbsoluteUrl('/api/usage/record'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -197,12 +203,17 @@ export class UsageTracker {
 }
 
 export class SubscriptionManager {
+  private static getAbsoluteUrl(path: string): string {
+    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+    return `${baseUrl}${path}`;
+  }
+  
   static async upgradeSubscription(
     userId: string,
     newPlan: SubscriptionTier,
     stripePaymentMethodId?: string
   ): Promise<UserSubscription> {
-    const response = await fetch('/api/subscription/upgrade', {
+    const response = await fetch(this.getAbsoluteUrl('/api/subscription/upgrade'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -220,7 +231,7 @@ export class SubscriptionManager {
   }
   
   static async cancelSubscription(userId: string): Promise<void> {
-    const response = await fetch('/api/subscription/cancel', {
+    const response = await fetch(this.getAbsoluteUrl('/api/subscription/cancel'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ userId }),
@@ -232,7 +243,7 @@ export class SubscriptionManager {
   }
   
   static async getSubscriptionStatus(userId: string): Promise<UserSubscription | null> {
-    const response = await fetch(`/api/subscription/status?userId=${userId}`);
+    const response = await fetch(this.getAbsoluteUrl(`/api/subscription/status?userId=${userId}`));
     
     if (!response.ok) {
       return null;

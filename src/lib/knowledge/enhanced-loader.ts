@@ -42,6 +42,17 @@ export class EnhancedKnowledgeLoader implements IKnowledgeLoader {
   private metadata: KnowledgeMetadata[] = [];
   private contentSources: ContentSource[] = [];
   private fullContext: string = '';
+  private sueLarkeyPatterns: {
+    strategies: any[];
+    phrases: string[];
+    examples: string[];
+    references: any[];
+  } = {
+    strategies: [],
+    phrases: [],
+    examples: [],
+    references: []
+  };
   
   constructor(basePath: string = './src/data/knowledge') {
     this.basePath = basePath;
@@ -207,6 +218,9 @@ export class EnhancedKnowledgeLoader implements IKnowledgeLoader {
       this.loadMetadata(),
     ]);
     
+    // Extract Sue Larkey patterns from all content
+    this.extractAllPatterns();
+    
     this.fullContext = this.buildFullContext();
   }
   
@@ -214,7 +228,9 @@ export class EnhancedKnowledgeLoader implements IKnowledgeLoader {
     const sections: string[] = [];
     
     sections.push('=== SUE LARKEY KNOWLEDGE BASE ===\n');
-    sections.push('IMPORTANT: When providing answers, always cite the source (book title, course name, or tip sheet).\n');
+    sections.push('CRITICAL: You must ONLY use information from this knowledge base.\n');
+    sections.push('ALWAYS cite sources using [Source: "Title"] format in your responses.\n');
+    sections.push('If asked about something not in this knowledge base, say you don\'t have that information in your materials.\n\n');
     
     // Add content sources
     if (this.contentSources.length > 0) {
@@ -224,14 +240,15 @@ export class EnhancedKnowledgeLoader implements IKnowledgeLoader {
       });
     }
     
-    // Add course content
+    // Add course content with clear source attribution
     if (this.courses.length > 0) {
       sections.push('\n\n=== PROFESSIONAL DEVELOPMENT COURSES ===\n');
       this.courses.forEach(course => {
-        sections.push(`\nCOURSE: ${course.title}`);
-        sections.push(`SOURCE: ${course.id}`);
+        sections.push(`\n[COURSE SOURCE: "${course.title}"]`);
+        sections.push(`Course ID: ${course.id}`);
         sections.push(`Description: ${course.description}`);
         sections.push(`Target Audience: ${course.targetAudience.join(', ')}`);
+        sections.push(`CITE AS: [Source: "${course.title}"]`);
         
         course.modules.forEach(module => {
           sections.push(`\n  MODULE: ${module.title}`);
@@ -243,14 +260,15 @@ export class EnhancedKnowledgeLoader implements IKnowledgeLoader {
       });
     }
     
-    // Add book content
+    // Add book content with clear source attribution
     if (this.books.length > 0) {
       sections.push('\n\n=== PUBLISHED BOOKS ===\n');
       this.books.forEach(book => {
-        sections.push(`\nBOOK: ${book.title}`);
-        sections.push(`SOURCE: ${book.id}`);
+        sections.push(`\n[BOOK SOURCE: "${book.title}"]`);
+        sections.push(`Book ID: ${book.id}`);
         sections.push(`Author: ${book.author}`);
         sections.push(`Year: ${book.publicationYear}`);
+        sections.push(`CITE AS: [Source: "${book.title}"]`);
         sections.push(`Summary: ${book.summary}`);
         
         book.chapters.forEach(chapter => {
@@ -271,11 +289,19 @@ export class EnhancedKnowledgeLoader implements IKnowledgeLoader {
       });
     }
     
-    // Add full text content for searching
+    // Add full text content for searching with clear source markers
     sections.push('\n\n=== FULL TEXT CONTENT FOR SEARCH ===\n');
+    sections.push('Each section below is marked with its source. Use these exact source titles when citing.\n\n');
+    
     this.contentSources.forEach(source => {
-      sections.push(`\n[SOURCE: ${source.title}]`);
+      sections.push(`\n========================================`);
+      sections.push(`\n[BEGIN SOURCE: "${source.title}"]`);
+      sections.push(`\n[TYPE: ${source.type.toUpperCase()}]`);
+      sections.push(`\n========================================\n`);
       sections.push(source.content.substring(0, 10000)); // Limit per source for context window
+      sections.push(`\n========================================`);
+      sections.push(`\n[END SOURCE: "${source.title}"]`);
+      sections.push(`\n========================================\n`);
     });
     
     return sections.join('\n');
@@ -307,6 +333,171 @@ export class EnhancedKnowledgeLoader implements IKnowledgeLoader {
         topics.some(t => t.toLowerCase().includes(topic.toLowerCase()))
       )
     );
+  }
+  
+  /**
+   * Extract Sue Larkey's specific language patterns and strategies
+   */
+  extractSueLarkeyPatterns(content: string) {
+    return {
+      strategies: this.extractNumberedStrategies(content),
+      phrases: this.extractKeyPhrases(content),
+      examples: this.extractRealExamples(content),
+      references: this.extractPageReferences(content)
+    };
+  }
+  
+  /**
+   * Map content to Sue's problem-solving framework
+   */
+  mapToFramework(content: string) {
+    return {
+      meltdownStrategies: this.findMeltdownContent(content),
+      sensoryStrategies: this.findSensoryContent(content),
+      communicationStrategies: this.findCommunicationContent(content),
+      environmentalMods: this.findEnvironmentalContent(content)
+    };
+  }
+  
+  private extractAllPatterns() {
+    // Extract patterns from all content sources
+    this.contentSources.forEach(source => {
+      const patterns = this.extractSueLarkeyPatterns(source.content);
+      this.sueLarkeyPatterns.strategies.push(...patterns.strategies);
+      this.sueLarkeyPatterns.phrases.push(...patterns.phrases);
+      this.sueLarkeyPatterns.examples.push(...patterns.examples);
+      this.sueLarkeyPatterns.references.push(...patterns.references);
+    });
+  }
+  
+  private extractNumberedStrategies(content: string): any[] {
+    const strategies = [];
+    const strategyPattern = /Strategy (\d+)[:\s]+([^\n]+)/gi;
+    const matches = content.matchAll(strategyPattern);
+    
+    for (const match of matches) {
+      strategies.push({
+        number: parseInt(match[1]),
+        description: match[2].trim()
+      });
+    }
+    
+    return strategies;
+  }
+  
+  private extractKeyPhrases(content: string): string[] {
+    const phrases = [];
+    const suePhrasesPatterns = [
+      /one of my [\w\s]+ (children|boys|girls|students)/gi,
+      /can you imagine/gi,
+      /change the structure, not the child/gi,
+      /choose your battles/gi,
+      /this is gold/gi,
+      /game changer/gi
+    ];
+    
+    suePhrasesPatterns.forEach(pattern => {
+      const matches = content.matchAll(pattern);
+      for (const match of matches) {
+        phrases.push(match[0]);
+      }
+    });
+    
+    return [...new Set(phrases)]; // Remove duplicates
+  }
+  
+  private extractRealExamples(content: string): string[] {
+    const examples = [];
+    const examplePattern = /(I had a|One of my|A teacher|A parent|In my workshop)[^.]+\./gi;
+    const matches = content.matchAll(examplePattern);
+    
+    for (const match of matches) {
+      examples.push(match[0]);
+    }
+    
+    return examples.slice(0, 20); // Limit to 20 examples
+  }
+  
+  private extractPageReferences(content: string): any[] {
+    const references = [];
+    const pagePattern = /(page|Page)\s+(\d+)/gi;
+    const matches = content.matchAll(pagePattern);
+    
+    for (const match of matches) {
+      references.push({
+        page: parseInt(match[2]),
+        context: content.substring(Math.max(0, match.index - 50), match.index + 50)
+      });
+    }
+    
+    return references;
+  }
+  
+  private findMeltdownContent(content: string): string[] {
+    const results = [];
+    const lines = content.split('\n');
+    
+    lines.forEach(line => {
+      if (line.toLowerCase().includes('meltdown') || 
+          line.toLowerCase().includes('shutdown') ||
+          line.toLowerCase().includes('overwhelm')) {
+        results.push(line.trim());
+      }
+    });
+    
+    return results;
+  }
+  
+  private findSensoryContent(content: string): string[] {
+    const results = [];
+    const lines = content.split('\n');
+    
+    lines.forEach(line => {
+      if (line.toLowerCase().includes('sensory') || 
+          line.toLowerCase().includes('touch') ||
+          line.toLowerCase().includes('noise') ||
+          line.toLowerCase().includes('texture')) {
+        results.push(line.trim());
+      }
+    });
+    
+    return results;
+  }
+  
+  private findCommunicationContent(content: string): string[] {
+    const results = [];
+    const lines = content.split('\n');
+    
+    lines.forEach(line => {
+      if (line.toLowerCase().includes('communication') || 
+          line.toLowerCase().includes('verbal') ||
+          line.toLowerCase().includes('visual support') ||
+          line.toLowerCase().includes('aac')) {
+        results.push(line.trim());
+      }
+    });
+    
+    return results;
+  }
+  
+  private findEnvironmentalContent(content: string): string[] {
+    const results = [];
+    const lines = content.split('\n');
+    
+    lines.forEach(line => {
+      if (line.toLowerCase().includes('environment') || 
+          line.toLowerCase().includes('classroom') ||
+          line.toLowerCase().includes('structure') ||
+          line.toLowerCase().includes('routine')) {
+        results.push(line.trim());
+      }
+    });
+    
+    return results;
+  }
+  
+  getSueLarkeyPatterns() {
+    return this.sueLarkeyPatterns;
   }
   
   // Helper methods
